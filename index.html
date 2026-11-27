@@ -134,6 +134,10 @@
               <i class="fa-solid fa-list-ul"></i>
               <span class="hidden md:inline">Tabela</span>
             </button>
+            <button id="viewPhotoGridBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-images"></i>
+              <span class="hidden md:inline">Fotos</span>
+            </button>
           </div>
 
           <button id="unselectAllBtn" class="px-3 py-2 custom-card hover:bg-[#193339] text-slate-300 hover:text-white text-xs rounded-lg transition-all flex items-center gap-1.5">
@@ -738,6 +742,7 @@
 
     let currentViewMode = 'grid';
     let searchQuery = '';
+    const photoExtensions = ['jpg', 'png', 'jpeg', 'webp'];
 
     // DOM References
     const itemsContainer = document.getElementById('itemsContainer');
@@ -746,6 +751,7 @@
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const viewGridBtn = document.getElementById('viewGridBtn');
     const viewTableBtn = document.getElementById('viewTableBtn');
+    const viewPhotoGridBtn = document.getElementById('viewPhotoGridBtn');
     const selectedItemsList = document.getElementById('selectedItemsList');
     const emptyCartState = document.getElementById('emptyCartState');
     const selectedBadgeCount = document.getElementById('selectedBadgeCount');
@@ -787,8 +793,18 @@
       });
     }
 
+    function setActiveViewButton() {
+      const activeClass = "px-3 py-1.5 rounded text-xs font-medium transition-all bg-[#00ff66]/20 text-neon-green border border-neon-green/30 flex items-center gap-1.5";
+      const inactiveClass = "px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5";
+
+      viewGridBtn.className = currentViewMode === 'grid' ? activeClass : inactiveClass;
+      viewTableBtn.className = currentViewMode === 'table' ? activeClass : inactiveClass;
+      viewPhotoGridBtn.className = currentViewMode === 'photo-grid' ? activeClass : inactiveClass;
+    }
+
     function renderItems() {
       const filtered = getFilteredItems();
+      setActiveViewButton();
 
       if (filtered.length === 0) {
         itemsContainer.className = 'w-full';
@@ -804,8 +820,10 @@
 
       if (currentViewMode === 'grid') {
         renderGridView(filtered);
-      } else {
+      } else if (currentViewMode === 'table') {
         renderTableView(filtered);
+      } else {
+        renderPhotoGridView(filtered);
       }
     }
 
@@ -856,6 +874,98 @@
         `;
       }).join('');
     }
+
+    function renderPhotoGridView(filtered) {
+      itemsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
+      itemsContainer.innerHTML = filtered.map(item => {
+        const isSelected = item.selected;
+        const encodedCode = encodeURIComponent(item.code.trim());
+        const encodedName = encodeURIComponent(item.name.trim());
+        const primarySrc = `${encodedCode}.${photoExtensions[0]}`;
+
+        return `
+          <div data-id="${item.id}" class="custom-card rounded-xl overflow-hidden transition-all flex flex-col justify-between cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem(${item.id})">
+            <div>
+              <div class="relative h-44 bg-[#0b191d] border-b border-[#1c3c44] flex items-center justify-center p-2 overflow-hidden">
+                <img
+                  src="${primarySrc}"
+                  data-code="${encodedCode}"
+                  data-ext-index="1"
+                  alt="${item.code} - ${item.name}"
+                  loading="lazy"
+                  onerror="handleInlinePhotoError(this)"
+                  class="max-w-full max-h-full object-contain rounded-lg"
+                />
+                <div class="photo-placeholder hidden flex-col items-center justify-center text-center px-3 py-2 text-slate-400">
+                  <i class="fa-regular fa-image text-2xl mb-1.5 text-slate-500"></i>
+                  <span class="text-[11px] font-medium text-slate-300">Sem foto (${item.code}.jpg)</span>
+                </div>
+
+                <span class="absolute top-2.5 left-2.5 font-mono text-xs font-bold text-neon-green bg-[#0f2228]/90 border border-neon-green/30 px-2 py-0.5 rounded">
+                  ${item.code}
+                </span>
+
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); openPhotoViewer('${encodedCode}', '${encodedName}')"
+                  class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-[#132a30]/95 hover:bg-[#00ff66]/20 text-neon-green border border-neon-green/30 text-[11px] font-semibold flex items-center gap-1 transition-all"
+                  title="Abrir foto em tela cheia"
+                >
+                  <i class="fa-solid fa-expand text-[10px]"></i>
+                  <span>Tela cheia</span>
+                </button>
+              </div>
+
+              <div class="p-4 pb-2">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono mb-1">
+                  <span>ITEM #${item.id + 1}</span>
+                  <span>${isSelected ? 'NA REQUISIÇÃO' : 'TOQUE P/ SELECIONAR'}</span>
+                </div>
+                <h3 class="text-sm font-medium text-white leading-snug line-clamp-2">
+                  ${item.name}
+                </h3>
+              </div>
+            </div>
+
+            <div class="p-4 pt-3 border-t border-[#1c3c44] flex items-center justify-between gap-2.5" onclick="event.stopPropagation();">
+              <div class="flex items-center gap-1 custom-item-bg border border-[#1c3c44] rounded-lg p-1">
+                <button onclick="updateQty(${item.id}, -1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
+                  <i class="fa-solid fa-minus text-[10px]"></i>
+                </button>
+                <input type="number" min="1" value="${item.quantity}" onchange="setQty(${item.id}, this.value)"
+                  class="w-10 text-center font-mono text-xs font-bold bg-transparent text-neon-green outline-none">
+                <button onclick="updateQty(${item.id}, 1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
+                  <i class="fa-solid fa-plus text-[10px]"></i>
+                </button>
+              </div>
+
+              <button onclick="toggleSelectItem(${item.id})" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isSelected ? 'bg-neon-green text-[#0f2228] hover:brightness-110' : 'bg-[#193339] text-slate-200 hover:text-white'}">
+                <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-plus'}"></i>
+                <span>${isSelected ? 'SELECIONADO' : 'SELECIONAR'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleInlinePhotoError = function(imgEl) {
+      const nextIndex = parseInt(imgEl.dataset.extIndex || '0', 10);
+      const code = imgEl.dataset.code || '';
+
+      if (nextIndex < photoExtensions.length) {
+        imgEl.dataset.extIndex = String(nextIndex + 1);
+        imgEl.src = `${code}.${photoExtensions[nextIndex]}`;
+        return;
+      }
+
+      imgEl.classList.add('hidden');
+      const placeholder = imgEl.parentElement && imgEl.parentElement.querySelector('.photo-placeholder');
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+        placeholder.classList.add('flex');
+      }
+    };
 
     function renderTableView(filtered) {
       itemsContainer.className = 'w-full custom-card rounded-xl overflow-hidden';
@@ -994,7 +1104,6 @@
     window.openPhotoViewer = function(encodedCode, encodedName) {
       const code = decodeURIComponent(encodedCode).trim();
       const name = decodeURIComponent(encodedName).trim();
-      const extensions = ['jpg', 'png', 'jpeg', 'webp'];
 
       savedScrollTop = itemsContainerWrapper.scrollTop;
       viewerItemCode.textContent = code;
@@ -1013,12 +1122,12 @@
       let extIndex = 0;
 
       function tryNextExtension() {
-        if (extIndex >= extensions.length) {
+        if (extIndex >= photoExtensions.length) {
           viewerImage.classList.add('hidden');
           viewerFallback.classList.remove('hidden');
           return;
         }
-        const candidateSrc = `${encodeURIComponent(code)}.${extensions[extIndex]}`;
+        const candidateSrc = `${encodeURIComponent(code)}.${photoExtensions[extIndex]}`;
         extIndex += 1;
         viewerImage.src = candidateSrc;
       }
@@ -1105,15 +1214,16 @@
 
       viewGridBtn.addEventListener('click', () => {
         currentViewMode = 'grid';
-        viewGridBtn.className = "px-3 py-1.5 rounded text-xs font-medium transition-all bg-[#00ff66]/20 text-neon-green border border-neon-green/30 flex items-center gap-1.5";
-        viewTableBtn.className = "px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5";
         renderItems();
       });
 
       viewTableBtn.addEventListener('click', () => {
         currentViewMode = 'table';
-        viewTableBtn.className = "px-3 py-1.5 rounded text-xs font-medium transition-all bg-[#00ff66]/20 text-neon-green border border-neon-green/30 flex items-center gap-1.5";
-        viewGridBtn.className = "px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5";
+        renderItems();
+      });
+
+      viewPhotoGridBtn.addEventListener('click', () => {
+        currentViewMode = 'photo-grid';
         renderItems();
       });
 
