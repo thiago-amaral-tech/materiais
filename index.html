@@ -199,6 +199,36 @@
 
   </div>
 
+  <!-- Fullscreen Photo Viewer Overlay -->
+  <div id="photoViewerModal" class="fixed inset-0 bg-[#071114]/95 backdrop-blur-md z-50 flex flex-col hidden" onclick="closePhotoViewer(false)">
+    <div class="h-16 px-4 lg:px-8 border-b border-[#1c3c44] bg-[#132a30] flex items-center justify-between gap-4 shrink-0" onclick="event.stopPropagation()">
+      <button id="backFromPhotoBtn" type="button" onclick="closePhotoViewer(false)" class="px-4 py-2 rounded-xl bg-neon-green text-[#0f2228] font-bold text-xs sm:text-sm hover:brightness-110 flex items-center gap-2 transition-all shrink-0">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Voltar</span>
+      </button>
+
+      <div class="min-w-0 flex-1 text-right">
+        <span id="viewerItemCode" class="font-mono text-xs font-bold text-neon-green bg-[#193339] border border-neon-green/30 px-2 py-0.5 rounded inline-block mb-0.5"></span>
+        <p id="viewerItemName" class="text-xs sm:text-sm font-medium text-white truncate"></p>
+      </div>
+    </div>
+
+    <div class="flex-1 min-h-0 p-4 sm:p-8 flex items-center justify-center" onclick="event.stopPropagation()">
+      <img id="viewerImage" src="" alt="" class="max-w-full max-h-full object-contain rounded-xl border border-[#1c3c44] shadow-2xl hidden">
+
+      <div id="viewerFallback" class="hidden max-w-md w-full custom-card rounded-2xl p-6 text-center space-y-3">
+        <div class="w-14 h-14 rounded-full custom-item-bg border border-[#1c3c44] flex items-center justify-center text-2xl text-slate-400 mx-auto">
+          <i class="fa-regular fa-image"></i>
+        </div>
+        <h3 class="text-sm font-bold text-white">Foto não encontrada</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Adicione uma imagem na mesma pasta do <span class="font-mono text-neon-green">index.html</span> com o nome do código do material:
+        </p>
+        <p id="viewerExpectedFile" class="font-mono text-xs font-bold text-neon-green bg-[#0f2228] border border-[#1c3c44] rounded-lg py-2 px-3"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Add New Custom Item -->
   <div id="addItemModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="custom-card rounded-2xl w-full max-w-md p-6 border border-[#1c3c44] shadow-2xl relative">
@@ -711,6 +741,7 @@
 
     // DOM References
     const itemsContainer = document.getElementById('itemsContainer');
+    const itemsContainerWrapper = document.getElementById('itemsContainerWrapper');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const viewGridBtn = document.getElementById('viewGridBtn');
@@ -722,6 +753,17 @@
     const unselectAllBtn = document.getElementById('unselectAllBtn');
     const statTotalItems = document.getElementById('statTotalItems');
     const statSelected = document.getElementById('statSelected');
+
+    // Photo Viewer References
+    const photoViewerModal = document.getElementById('photoViewerModal');
+    const viewerItemCode = document.getElementById('viewerItemCode');
+    const viewerItemName = document.getElementById('viewerItemName');
+    const viewerImage = document.getElementById('viewerImage');
+    const viewerFallback = document.getElementById('viewerFallback');
+    const viewerExpectedFile = document.getElementById('viewerExpectedFile');
+    let savedScrollTop = 0;
+    let isPhotoViewerState = false;
+    let skipNextPopstate = false;
 
     // Modal References
     const addItemModal = document.getElementById('addItemModal');
@@ -775,11 +817,17 @@
         return `
           <div data-id="${item.id}" class="custom-card rounded-xl p-4 transition-all flex flex-col justify-between gap-4 cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem(${item.id})">
             <div>
-              <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="font-mono text-xs font-bold text-neon-green bg-[#193339] border border-neon-green/30 px-2 py-0.5 rounded">
                   ${item.code}
                 </span>
-                <span class="text-[10px] text-slate-400 font-mono">#${item.id + 1}</span>
+                <div class="flex items-center gap-2" onclick="event.stopPropagation();">
+                  <button type="button" onclick="openPhotoViewer('${encodeURIComponent(item.code)}', '${encodeURIComponent(item.name)}')" class="px-2.5 py-1 rounded-lg bg-[#193339] hover:bg-[#00ff66]/20 text-neon-green border border-neon-green/30 text-[11px] font-semibold flex items-center gap-1.5 transition-all" title="Visualizar foto do material">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>Visualizar</span>
+                  </button>
+                  <span class="text-[10px] text-slate-400 font-mono">#${item.id + 1}</span>
+                </div>
               </div>
 
               <h3 class="text-sm font-medium text-white transition-colors leading-snug">
@@ -819,6 +867,7 @@
                 <th class="p-3 w-12 text-center">Sel</th>
                 <th class="p-3 w-32">Código</th>
                 <th class="p-3">Descrição do Material</th>
+                <th class="p-3 w-28 text-center">Foto</th>
                 <th class="p-3 w-36 text-center">Quantidade</th>
               </tr>
             </thead>
@@ -833,6 +882,12 @@
                     </td>
                     <td class="p-3 font-mono font-bold text-neon-green">${item.code}</td>
                     <td class="p-3 font-medium text-white">${item.name}</td>
+                    <td class="p-3 text-center" onclick="event.stopPropagation();">
+                      <button type="button" onclick="openPhotoViewer('${encodeURIComponent(item.code)}', '${encodeURIComponent(item.name)}')" class="px-2.5 py-1 rounded-lg bg-[#193339] hover:bg-[#00ff66]/20 text-neon-green border border-neon-green/30 text-[11px] font-semibold inline-flex items-center gap-1 transition-all" title="Visualizar foto do material">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Visualizar</span>
+                      </button>
+                    </td>
                     <td class="p-3 text-center" onclick="event.stopPropagation();">
                       <div class="inline-flex items-center gap-1 custom-item-bg border border-[#1c3c44] rounded-lg p-0.5">
                         <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-xs flex items-center justify-center">
@@ -910,24 +965,96 @@
     }
 
     window.toggleSelectItem = function(id) {
-      items[id].selected = !items[id].selected;
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      target.selected = !target.selected;
       renderItems();
       updateSidebar();
     };
 
     window.updateQty = function(id, delta) {
-      if (items[id].quantity + delta >= 1) {
-        items[id].quantity += delta;
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      if (target.quantity + delta >= 1) {
+        target.quantity += delta;
         renderItems();
         updateSidebar();
       }
     };
 
     window.setQty = function(id, val) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
       const parsed = parseInt(val) || 1;
-      items[id].quantity = Math.max(1, parsed);
+      target.quantity = Math.max(1, parsed);
       renderItems();
       updateSidebar();
+    };
+
+    window.openPhotoViewer = function(encodedCode, encodedName) {
+      const code = decodeURIComponent(encodedCode).trim();
+      const name = decodeURIComponent(encodedName).trim();
+      const extensions = ['jpg', 'png', 'jpeg', 'webp'];
+
+      savedScrollTop = itemsContainerWrapper.scrollTop;
+      viewerItemCode.textContent = code;
+      viewerItemName.textContent = name;
+      viewerExpectedFile.textContent = `${code}.jpg (ou .png / .jpeg / .webp)`;
+
+      viewerImage.classList.add('hidden');
+      viewerFallback.classList.add('hidden');
+      viewerImage.alt = `${code} - ${name}`;
+
+      if (!isPhotoViewerState) {
+        history.pushState({ photoViewerOpen: true }, '');
+        isPhotoViewerState = true;
+      }
+
+      let extIndex = 0;
+
+      function tryNextExtension() {
+        if (extIndex >= extensions.length) {
+          viewerImage.classList.add('hidden');
+          viewerFallback.classList.remove('hidden');
+          return;
+        }
+        const candidateSrc = `${encodeURIComponent(code)}.${extensions[extIndex]}`;
+        extIndex += 1;
+        viewerImage.src = candidateSrc;
+      }
+
+      viewerImage.onload = () => {
+        viewerFallback.classList.add('hidden');
+        viewerImage.classList.remove('hidden');
+      };
+
+      viewerImage.onerror = () => {
+        tryNextExtension();
+      };
+
+      photoViewerModal.classList.remove('hidden');
+      tryNextExtension();
+    };
+
+    window.closePhotoViewer = function(fromPopstate = false) {
+      if (photoViewerModal.classList.contains('hidden')) return;
+
+      photoViewerModal.classList.add('hidden');
+      viewerImage.onload = null;
+      viewerImage.onerror = null;
+      viewerImage.src = '';
+
+      if (isPhotoViewerState) {
+        isPhotoViewerState = false;
+        if (!fromPopstate) {
+          skipNextPopstate = true;
+          history.back();
+        }
+      }
+
+      requestAnimationFrame(() => {
+        itemsContainerWrapper.scrollTop = savedScrollTop;
+      });
     };
 
     function formatRequisitionForClipboard() {
@@ -947,6 +1074,22 @@
     }
 
     function setupEventListeners() {
+      window.addEventListener('popstate', () => {
+        if (skipNextPopstate) {
+          skipNextPopstate = false;
+          return;
+        }
+        if (!photoViewerModal.classList.contains('hidden')) {
+          closePhotoViewer(true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !photoViewerModal.classList.contains('hidden')) {
+          closePhotoViewer(false);
+        }
+      });
+
       searchInput.addEventListener('input', (e) => {
         searchQuery = e.target.value.trim();
         clearSearchBtn.classList.toggle('hidden', !searchQuery);
@@ -1035,8 +1178,9 @@
         const quantity = parseInt(document.getElementById('newQtyInput').value) || 1;
 
         if (code && name) {
+          const maxId = items.reduce((max, i) => Math.max(max, i.id), -1);
           const newItem = {
-            id: items.length,
+            id: maxId + 1,
             code,
             name,
             quantity,
