@@ -92,11 +92,6 @@
         </div>
       </div>
 
-      <button id="openAddItemModalBtn" class="px-3 py-1.5 bg-neon-green text-[#0f2228] font-bold text-xs rounded-lg hover:brightness-110 flex items-center gap-1.5 transition-all">
-        <i class="fa-solid fa-plus"></i>
-        <span class="hidden sm:inline">Novo Item</span>
-      </button>
-
       <button id="toggleMobileCartBtn" class="lg:hidden relative p-2 bg-[#193339] text-neon-green border border-neon-green/30 rounded-lg">
         <i class="fa-solid fa-clipboard-list text-lg"></i>
         <span id="mobileBadge" class="absolute -top-1 -right-1 bg-neon-green text-[#0f2228] text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
@@ -147,7 +142,7 @@
         </div>
       </div>
 
-      <!-- SCROLLABLE LIST CONTAINER (Fixes Scrolling) -->
+      <!-- SCROLLABLE LIST CONTAINER -->
       <div class="flex-1 overflow-y-auto p-4 lg:p-6 min-h-0" id="itemsContainerWrapper">
         <div id="itemsContainer">
           <!-- Dynamically populated materials -->
@@ -168,9 +163,66 @@
           <span id="selectedBadgeCount" class="bg-[#00ff66]/10 border border-[#00ff66]/30 text-neon-green text-xs font-bold px-2 py-0.5 rounded-full">
             0 selecionado(s)
           </span>
-          <button id="closeMobileCartBtn" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <button id="closeMobileCartBtn" class="lg:hidden text-slate-400 hover:text-white p-1" title="Voltar para tela inicial">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
+        </div>
+      </div>
+
+      <!-- Operation Mode & Vehicle Selector Section -->
+      <div class="p-3 border-b border-[#1c3c44] bg-[#132a30] shrink-0 space-y-2.5">
+        <!-- Mode Toggle: Criar NT vs Transferir veículo -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f2228] border border-[#1c3c44] rounded-xl">
+          <button type="button" id="modeNtBtn" onclick="setRequestMode('nt')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-[#00ff66]/20 text-neon-green border border-neon-green/30">
+            <i class="fa-solid fa-file-circle-plus"></i>
+            <span>Criar NT</span>
+          </button>
+          <button type="button" id="modeTransferBtn" onclick="setRequestMode('transfer')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white border border-transparent">
+            <i class="fa-solid fa-right-left"></i>
+            <span>Transferir</span>
+          </button>
+        </div>
+
+        <!-- Mode: Criar NT -> Single Vehicle Selector (includes Sem veículo) -->
+        <div id="singleVehicleSection" class="relative">
+          <button type="button" id="vehicleDropdownBtn" class="w-full py-2.5 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-truck text-neon-green"></i>
+              <span id="selectedVehicleLabel">Escolher veículo</span>
+            </span>
+            <i id="vehicleDropdownChevron" class="fa-solid fa-chevron-down text-slate-400 text-[11px] transition-transform"></i>
+          </button>
+
+          <div id="vehicleDropdownList" class="hidden mt-1.5 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-xl divide-y divide-[#1c3c44] max-h-56 overflow-y-auto">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Mode: Transferir -> Origin & Destination Vehicle Selectors (excludes Sem veículo) -->
+        <div id="transferVehiclesSection" class="hidden space-y-2">
+          <!-- Origin Vehicle -->
+          <div class="relative">
+            <button type="button" id="originDropdownBtn" class="w-full py-2.5 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-truck-moving text-neon-green"></i>
+                <span id="selectedOriginLabel">Veículo de origem</span>
+              </span>
+              <i id="originDropdownChevron" class="fa-solid fa-chevron-down text-slate-400 text-[11px] transition-transform"></i>
+            </button>
+            <div id="originDropdownList" class="hidden mt-1 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-xl divide-y divide-[#1c3c44] max-h-44 overflow-y-auto"></div>
+          </div>
+
+          <!-- Destination Vehicle -->
+          <div class="relative">
+            <button type="button" id="destinationDropdownBtn" class="w-full py-2.5 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-truck text-[#8000ff]"></i>
+                <span id="selectedDestinationLabel">Veículo de destino</span>
+              </span>
+              <i id="destinationDropdownChevron" class="fa-solid fa-chevron-down text-slate-400 text-[11px] transition-transform"></i>
+            </button>
+            <div id="destinationDropdownList" class="hidden mt-1 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-xl divide-y divide-[#1c3c44] max-h-44 overflow-y-auto"></div>
+          </div>
         </div>
       </div>
 
@@ -185,19 +237,17 @@
         </div>
       </div>
 
-      <!-- Panel Footer & Copy Action -->
-      <div class="p-4 border-t border-[#1c3c44] bg-[#0f2228] shrink-0 space-y-3">
-        <div class="custom-item-bg border border-[#1c3c44] rounded-lg p-3 text-xs text-slate-300 space-y-1">
-          <div class="flex justify-between">
-            <span>Formato de saída:</span>
-            <span class="font-mono text-neon-green font-semibold">&lt;CÓDIGO&gt; QTD &lt;QUANTIDADE&gt;</span>
-          </div>
-        </div>
-
+      <!-- Panel Footer & Actions -->
+      <div class="p-4 border-t border-[#1c3c44] bg-[#0f2228] shrink-0 space-y-2.5">
         <button id="copyRequisitionBtn" disabled class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 flex items-center justify-center gap-2 transition-all">
           <i class="fa-solid fa-copy"></i>
           <span>COPIAR (CÓDIGO + QTD)</span>
         </button>
+
+        <a id="whatsappGroupBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-[#193339] hover:bg-[#25D366]/20 text-[#25D366] border border-[#25D366]/40 flex items-center justify-center gap-2 transition-all">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Ir para o grupo de requisição</span>
+        </a>
       </div>
     </aside>
 
@@ -233,49 +283,6 @@
     </div>
   </div>
 
-  <!-- Modal: Add New Custom Item -->
-  <div id="addItemModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="custom-card rounded-2xl w-full max-w-md p-6 border border-[#1c3c44] shadow-2xl relative">
-      <div class="flex justify-between items-center mb-4 border-b border-[#1c3c44] pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i class="fa-solid fa-box-plus text-neon-green"></i> Adicionar Novo Material
-        </h3>
-        <button id="closeModalBtn" class="text-slate-400 hover:text-white text-lg">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="addItemForm" class="space-y-4">
-        <div>
-          <label class="block text-xs text-slate-300 font-medium mb-1">Código do Material</label>
-          <input type="text" id="newCodeInput" required placeholder="Ex: 30059999"
-            class="w-full py-2 px-3 custom-item-bg border border-[#1c3c44] rounded-lg text-sm text-white focus:outline-none focus:border-neon-green font-mono">
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-300 font-medium mb-1">Descrição / Nome do Material</label>
-          <input type="text" id="newNameInput" required placeholder="Ex: CABO ISOLADO 10MM GRUPO A"
-            class="w-full py-2 px-3 custom-item-bg border border-[#1c3c44] rounded-lg text-sm text-white focus:outline-none focus:border-neon-green">
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-300 font-medium mb-1">Quantidade Inicial</label>
-          <input type="number" id="newQtyInput" min="1" value="1" required
-            class="w-full py-2 px-3 custom-item-bg border border-[#1c3c44] rounded-lg text-sm text-white focus:outline-none focus:border-neon-green font-mono">
-        </div>
-
-        <div class="flex gap-2 pt-2">
-          <button type="button" id="cancelModalBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-[#193339] text-slate-300 hover:text-white">
-            Cancelar
-          </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-neon-green text-[#0f2228] hover:brightness-110">
-            Salvar Item
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast Notification Overlay -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#132a30] border border-[#00ff66] text-neon-green px-5 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
     <div class="w-8 h-8 rounded-lg bg-[#00ff66]/20 flex items-center justify-center shrink-0">
@@ -289,6 +296,24 @@
 
   <!-- Application Logic -->
   <script>
+    // =========================================================================
+    // CONFIGURAÇÕES EDITÁVEIS NO CÓDIGO
+    // =========================================================================
+    
+    // Cole aqui o link de convite do grupo do WhatsApp de requisições:
+    const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JnHGsJpX6QX88wSCZhfBGf";
+
+    // Lista completa de veículos:
+    const vehicles = [
+      "7350-7",
+      "7776-7",
+      "7770-7",
+      "8955-7",
+      "8975-7",
+      "Sem veículo"
+    ];
+
+    // Lista de materiais:
     const rawData = [
       ["30050021", "ABRACADEIRA FLEX PT 390MM 7,8MM 100MM"],
       ["30050022", "ABRACADEIRA FLEX PT 950MM 8,8MM 250MM"],
@@ -742,6 +767,10 @@
 
     let currentViewMode = 'photo-grid';
     let searchQuery = '';
+    let requestMode = 'nt'; // 'nt' ou 'transfer'
+    let selectedVehicle = '';
+    let originVehicle = '';
+    let destinationVehicle = '';
     const photoExtensions = ['jpg', 'png', 'jpeg', 'webp'];
 
     // DOM References
@@ -759,8 +788,31 @@
     const unselectAllBtn = document.getElementById('unselectAllBtn');
     const statTotalItems = document.getElementById('statTotalItems');
     const statSelected = document.getElementById('statSelected');
+    const sidebarPanel = document.getElementById('sidebarPanel');
+    const whatsappGroupBtn = document.getElementById('whatsappGroupBtn');
 
-    // Photo Viewer References
+    // Mode & Vehicle Dropdown References
+    const modeNtBtn = document.getElementById('modeNtBtn');
+    const modeTransferBtn = document.getElementById('modeTransferBtn');
+    const singleVehicleSection = document.getElementById('singleVehicleSection');
+    const transferVehiclesSection = document.getElementById('transferVehiclesSection');
+
+    const vehicleDropdownBtn = document.getElementById('vehicleDropdownBtn');
+    const vehicleDropdownList = document.getElementById('vehicleDropdownList');
+    const vehicleDropdownChevron = document.getElementById('vehicleDropdownChevron');
+    const selectedVehicleLabel = document.getElementById('selectedVehicleLabel');
+
+    const originDropdownBtn = document.getElementById('originDropdownBtn');
+    const originDropdownList = document.getElementById('originDropdownList');
+    const originDropdownChevron = document.getElementById('originDropdownChevron');
+    const selectedOriginLabel = document.getElementById('selectedOriginLabel');
+
+    const destinationDropdownBtn = document.getElementById('destinationDropdownBtn');
+    const destinationDropdownList = document.getElementById('destinationDropdownList');
+    const destinationDropdownChevron = document.getElementById('destinationDropdownChevron');
+    const selectedDestinationLabel = document.getElementById('selectedDestinationLabel');
+
+    // Photo Viewer & History Navigation References
     const photoViewerModal = document.getElementById('photoViewerModal');
     const viewerItemCode = document.getElementById('viewerItemCode');
     const viewerItemName = document.getElementById('viewerItemName');
@@ -769,21 +821,86 @@
     const viewerExpectedFile = document.getElementById('viewerExpectedFile');
     let savedScrollTop = 0;
     let isPhotoViewerState = false;
+    let isMobileCartState = false;
     let skipNextPopstate = false;
-
-    // Modal References
-    const addItemModal = document.getElementById('addItemModal');
-    const openAddItemModalBtn = document.getElementById('openAddItemModalBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const addItemForm = document.getElementById('addItemForm');
 
     function init() {
       statTotalItems.textContent = items.length;
+      whatsappGroupBtn.href = WHATSAPP_GROUP_URL;
+      renderAllVehicleLists();
       renderItems();
       updateSidebar();
       setupEventListeners();
     }
+
+    function buildVehicleOptionsHtml(currentSelection, onSelectFnName, allowNoVehicle = true) {
+      const listToRender = allowNoVehicle 
+        ? vehicles 
+        : vehicles.filter(v => v.toLowerCase() !== 'sem veículo');
+
+      return listToRender.map(vehicle => {
+        const isCurrent = currentSelection === vehicle;
+        const isNoVehicle = vehicle.toLowerCase() === 'sem veículo';
+        return `
+          <button type="button" onclick="${onSelectFnName}('${vehicle}')" class="w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between transition-colors ${isCurrent ? 'bg-[#00ff66]/15 text-neon-green font-bold' : 'text-slate-200 hover:bg-[#132a30]'}">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid ${isNoVehicle ? 'fa-ban text-slate-400' : 'fa-truck-pickup text-neon-green'} text-[11px]"></i>
+              <span>${vehicle}</span>
+            </span>
+            ${isCurrent ? '<i class="fa-solid fa-check text-neon-green text-[11px]"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAllVehicleLists() {
+      vehicleDropdownList.innerHTML = buildVehicleOptionsHtml(selectedVehicle, 'selectVehicle', true);
+      originDropdownList.innerHTML = buildVehicleOptionsHtml(originVehicle, 'selectOriginVehicle', false);
+      destinationDropdownList.innerHTML = buildVehicleOptionsHtml(destinationVehicle, 'selectDestinationVehicle', false);
+    }
+
+    window.setRequestMode = function(mode) {
+      requestMode = mode;
+      const activeModeClass = "py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-[#00ff66]/20 text-neon-green border border-neon-green/30";
+      const inactiveModeClass = "py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white border border-transparent";
+
+      modeNtBtn.className = mode === 'nt' ? activeModeClass : inactiveModeClass;
+      modeTransferBtn.className = mode === 'transfer' ? activeModeClass : inactiveModeClass;
+
+      singleVehicleSection.classList.toggle('hidden', mode !== 'nt');
+      transferVehiclesSection.classList.toggle('hidden', mode !== 'transfer');
+
+      vehicleDropdownList.classList.add('hidden');
+      originDropdownList.classList.add('hidden');
+      destinationDropdownList.classList.add('hidden');
+      vehicleDropdownChevron.classList.remove('rotate-180');
+      originDropdownChevron.classList.remove('rotate-180');
+      destinationDropdownChevron.classList.remove('rotate-180');
+    };
+
+    window.selectVehicle = function(vehicle) {
+      selectedVehicle = vehicle;
+      selectedVehicleLabel.textContent = vehicle === 'Sem veículo' ? 'Sem veículo' : `Veículo: ${vehicle}`;
+      vehicleDropdownList.classList.add('hidden');
+      vehicleDropdownChevron.classList.remove('rotate-180');
+      renderAllVehicleLists();
+    };
+
+    window.selectOriginVehicle = function(vehicle) {
+      originVehicle = vehicle;
+      selectedOriginLabel.textContent = `Origem: ${vehicle}`;
+      originDropdownList.classList.add('hidden');
+      originDropdownChevron.classList.remove('rotate-180');
+      renderAllVehicleLists();
+    };
+
+    window.selectDestinationVehicle = function(vehicle) {
+      destinationVehicle = vehicle;
+      selectedDestinationLabel.textContent = `Destino: ${vehicle}`;
+      destinationDropdownList.classList.add('hidden');
+      destinationDropdownChevron.classList.remove('rotate-180');
+      renderAllVehicleLists();
+    };
 
     function getFilteredItems() {
       return items.filter(item => {
@@ -1101,6 +1218,35 @@
       updateSidebar();
     };
 
+    // Mobile Requisition Drawer Navigation (supports mobile back button)
+    function openMobileCart() {
+      sidebarPanel.classList.remove('translate-x-full');
+      if (!isMobileCartState) {
+        history.pushState({ mobileCartOpen: true }, '');
+        isMobileCartState = true;
+      }
+    }
+
+    function closeMobileCart(fromPopstate = false) {
+      if (sidebarPanel.classList.contains('translate-x-full')) return;
+
+      sidebarPanel.classList.add('translate-x-full');
+      vehicleDropdownList.classList.add('hidden');
+      originDropdownList.classList.add('hidden');
+      destinationDropdownList.classList.add('hidden');
+      vehicleDropdownChevron.classList.remove('rotate-180');
+      originDropdownChevron.classList.remove('rotate-180');
+      destinationDropdownChevron.classList.remove('rotate-180');
+
+      if (isMobileCartState) {
+        isMobileCartState = false;
+        if (!fromPopstate) {
+          skipNextPopstate = true;
+          history.back();
+        }
+      }
+    }
+
     window.openPhotoViewer = function(encodedCode, encodedName) {
       const code = decodeURIComponent(encodedCode).trim();
       const name = decodeURIComponent(encodedName).trim();
@@ -1168,7 +1314,19 @@
 
     function formatRequisitionForClipboard() {
       const selected = items.filter(i => i.selected);
-      return selected.map(item => `${item.code} QTD ${item.quantity}`).join('\n');
+      const itemsLines = selected.map(item => `${item.code} QTD ${item.quantity}`).join('\n');
+
+      if (requestMode === 'transfer') {
+        const origText = originVehicle || 'não informado';
+        const destText = destinationVehicle || 'não informado';
+        return `Por favor, realizar transferência do veículo ${origText} para o veículo ${destText}\n\n${itemsLines}`;
+      }
+
+      if (selectedVehicle && selectedVehicle !== 'Sem veículo') {
+        return `Por favor, criar NT dos materiais abaixo para o veículo ${selectedVehicle}:\n\n${itemsLines}`;
+      }
+
+      return itemsLines;
     }
 
     function showToast(message) {
@@ -1190,13 +1348,40 @@
         }
         if (!photoViewerModal.classList.contains('hidden')) {
           closePhotoViewer(true);
+          return;
+        }
+        if (!sidebarPanel.classList.contains('translate-x-full')) {
+          closeMobileCart(true);
         }
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !photoViewerModal.classList.contains('hidden')) {
-          closePhotoViewer(false);
+        if (e.key === 'Escape') {
+          if (!photoViewerModal.classList.contains('hidden')) {
+            closePhotoViewer(false);
+          } else if (!sidebarPanel.classList.contains('translate-x-full')) {
+            closeMobileCart(false);
+          }
         }
+      });
+
+      vehicleDropdownBtn.addEventListener('click', () => {
+        vehicleDropdownList.classList.toggle('hidden');
+        vehicleDropdownChevron.classList.toggle('rotate-180');
+      });
+
+      originDropdownBtn.addEventListener('click', () => {
+        originDropdownList.classList.toggle('hidden');
+        originDropdownChevron.classList.toggle('rotate-180');
+        destinationDropdownList.classList.add('hidden');
+        destinationDropdownChevron.classList.remove('rotate-180');
+      });
+
+      destinationDropdownBtn.addEventListener('click', () => {
+        destinationDropdownList.classList.toggle('hidden');
+        destinationDropdownChevron.classList.toggle('rotate-180');
+        originDropdownList.classList.add('hidden');
+        originDropdownChevron.classList.remove('rotate-180');
       });
 
       searchInput.addEventListener('input', (e) => {
@@ -1239,7 +1424,15 @@
         if (!textToCopy) return;
 
         const copySuccess = () => {
-          showToast(`${items.filter(i => i.selected).length} item(ns) copiados!`);
+          const count = items.filter(i => i.selected).length;
+          if (requestMode === 'transfer') {
+            showToast(`${count} item(ns) copiados para transferência (${originVehicle || '?'} → ${destinationVehicle || '?'})!`);
+            return;
+          }
+          const vehicleInfo = (selectedVehicle && selectedVehicle !== 'Sem veículo')
+            ? ` (Veículo ${selectedVehicle})`
+            : '';
+          showToast(`${count} item(ns) copiados${vehicleInfo}!`);
         };
 
         if (navigator.clipboard && window.isSecureContext) {
@@ -1259,51 +1452,8 @@
       });
 
       // Mobile Drawer logic
-      const sidebarPanel = document.getElementById('sidebarPanel');
-      document.getElementById('toggleMobileCartBtn').addEventListener('click', () => {
-        sidebarPanel.classList.remove('translate-x-full');
-      });
-
-      document.getElementById('closeMobileCartBtn').addEventListener('click', () => {
-        sidebarPanel.classList.add('translate-x-full');
-      });
-
-      // Modal handlers
-      openAddItemModalBtn.addEventListener('click', () => {
-        addItemModal.classList.remove('hidden');
-      });
-
-      const closeModal = () => {
-        addItemModal.classList.add('hidden');
-        addItemForm.reset();
-      };
-
-      closeModalBtn.addEventListener('click', closeModal);
-      cancelModalBtn.addEventListener('click', closeModal);
-
-      addItemForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const code = document.getElementById('newCodeInput').value.trim();
-        const name = document.getElementById('newNameInput').value.trim();
-        const quantity = parseInt(document.getElementById('newQtyInput').value) || 1;
-
-        if (code && name) {
-          const maxId = items.reduce((max, i) => Math.max(max, i.id), -1);
-          const newItem = {
-            id: maxId + 1,
-            code,
-            name,
-            quantity,
-            selected: true
-          };
-          items.unshift(newItem);
-          statTotalItems.textContent = items.length;
-          renderItems();
-          updateSidebar();
-          closeModal();
-          showToast("Novo material adicionado!");
-        }
-      });
+      document.getElementById('toggleMobileCartBtn').addEventListener('click', openMobileCart);
+      document.getElementById('closeMobileCartBtn').addEventListener('click', () => closeMobileCart(false));
     }
 
     window.addEventListener('DOMContentLoaded', init);
