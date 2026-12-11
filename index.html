@@ -106,39 +106,55 @@
     <main class="flex-1 flex flex-col h-full min-w-0 bg-[#0f2228]">
       
       <!-- Sticky Toolbar -->
-      <div class="p-4 border-b border-[#1c3c44] bg-[#132a30]/80 backdrop-blur-md flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shrink-0 z-10">
-        <!-- Search Input -->
-        <div class="relative flex-1 max-w-md">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-          <input type="text" id="searchInput" placeholder="Buscar por código ou descrição..." 
-            class="w-full pl-10 pr-10 py-2 custom-item-bg border border-[#1c3c44] rounded-lg text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#00ff66] transition-all">
-          <button id="clearSearchBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm hidden">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+      <div class="p-4 border-b border-[#1c3c44] bg-[#132a30]/80 backdrop-blur-md flex flex-col gap-3 shrink-0 z-10">
+        <!-- Category Switcher: Materiais vs EPIs e EPCs -->
+        <div class="flex items-center gap-2">
+          <div class="custom-card rounded-xl p-1 inline-flex items-center gap-1">
+            <button type="button" id="catMaterialsBtn" onclick="setActiveCategory('materials')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-[#00ff66]/20 text-neon-green border border-neon-green/30">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span>Materiais</span>
+            </button>
+            <button type="button" id="catEpiEpcBtn" onclick="setActiveCategory('epi_epc')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white border border-transparent">
+              <i class="fa-solid fa-helmet-safety"></i>
+              <span>EPIs e EPCs</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Toolbar Actions -->
-        <div class="flex items-center justify-between sm:justify-end gap-2">
-          <!-- View Toggle -->
-          <div class="custom-card rounded-lg p-1 flex items-center gap-1">
-            <button id="viewPhotoGridBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all bg-[#00ff66]/20 text-neon-green border border-neon-green/30 flex items-center gap-1.5">
-              <i class="fa-solid fa-images"></i>
-              <span class="hidden md:inline">Fotos</span>
-            </button>
-            <button id="viewGridBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
-              <i class="fa-solid fa-grip"></i>
-              <span class="hidden md:inline">Cards</span>
-            </button>
-            <button id="viewTableBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
-              <i class="fa-solid fa-list-ul"></i>
-              <span class="hidden md:inline">Tabela</span>
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <!-- Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="searchInput" placeholder="Buscar por código ou descrição..." 
+              class="w-full pl-10 pr-10 py-2 custom-item-bg border border-[#1c3c44] rounded-lg text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#00ff66] transition-all">
+            <button id="clearSearchBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm hidden">
+              <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
 
-          <button id="unselectAllBtn" class="px-3 py-2 custom-card hover:bg-[#193339] text-slate-300 hover:text-white text-xs rounded-lg transition-all flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate-left"></i>
-            <span>Limpar Seleção</span>
-          </button>
+          <!-- Toolbar Actions -->
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <!-- View Toggle -->
+            <div class="custom-card rounded-lg p-1 flex items-center gap-1">
+              <button id="viewPhotoGridBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all bg-[#00ff66]/20 text-neon-green border border-neon-green/30 flex items-center gap-1.5">
+                <i class="fa-solid fa-images"></i>
+                <span class="hidden md:inline">Fotos</span>
+              </button>
+              <button id="viewGridBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-grip"></i>
+                <span class="hidden md:inline">Cards</span>
+              </button>
+              <button id="viewTableBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-list-ul"></i>
+                <span class="hidden md:inline">Tabela</span>
+              </button>
+            </div>
+
+            <button id="unselectAllBtn" class="px-3 py-2 custom-card hover:bg-[#193339] text-slate-300 hover:text-white text-xs rounded-lg transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>Limpar Seleção</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -157,7 +173,7 @@
       <div class="p-4 border-b border-[#1c3c44] flex items-center justify-between shrink-0 bg-[#0f2228]">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-list-check text-neon-green"></i>
-          <h2 class="font-bold text-white text-sm tracking-wide">RESUMO DA REQUISIÇÃO</h2>
+          <h2 id="sidebarTitle" class="font-bold text-white text-sm tracking-wide">RESUMO DA REQUISIÇÃO</h2>
         </div>
         <div class="flex items-center gap-2">
           <span id="selectedBadgeCount" class="bg-[#00ff66]/10 border border-[#00ff66]/30 text-neon-green text-xs font-bold px-2 py-0.5 rounded-full">
@@ -169,8 +185,8 @@
         </div>
       </div>
 
-      <!-- Operation Mode & Vehicle Selector Section -->
-      <div class="p-3 border-b border-[#1c3c44] bg-[#132a30] shrink-0 space-y-2.5">
+      <!-- Operation Mode & Vehicle Selector Section (Only for Materiais) -->
+      <div id="materialsControlsSection" class="p-3 border-b border-[#1c3c44] bg-[#132a30] shrink-0 space-y-2.5">
         <!-- Mode Toggle: Criar NT vs Transferir veículo -->
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f2228] border border-[#1c3c44] rounded-xl">
           <button type="button" id="modeNtBtn" onclick="setRequestMode('nt')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-[#00ff66]/20 text-neon-green border border-neon-green/30">
@@ -223,6 +239,14 @@
             </button>
             <div id="destinationDropdownList" class="hidden mt-1 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-xl divide-y divide-[#1c3c44] max-h-44 overflow-y-auto"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- EPI/EPC Info Bar (Only for EPIs e EPCs) -->
+      <div id="epiEpcInfoSection" class="hidden p-3 border-b border-[#1c3c44] bg-[#132a30] shrink-0">
+        <div class="custom-item-bg border border-[#1c3c44] rounded-xl px-3 py-2 text-xs text-slate-300 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-neon-green"></i>
+          <span>Cópia direta de <strong class="text-white">código e quantidade</strong> (EPIs e EPCs).</span>
         </div>
       </div>
 
@@ -301,7 +325,7 @@
     // =========================================================================
     
     // Cole aqui o link de convite do grupo do WhatsApp de requisições:
-    const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JnHGsJpX6QX88wSCZhfBGf";
+    const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/COLOQUE_O_LINK_DO_GRUPO_AQUI";
 
     // Lista completa de veículos:
     const vehicles = [
@@ -313,11 +337,10 @@
       "Sem veículo"
     ];
 
-    // Lista de materiais:
-    const rawData = [
+    // Lista pré-definida de MATERIAIS:
+    const materialsRawData = [
       ["30050021", "ABRACADEIRA FLEX PT 390MM 7,8MM 100MM"],
       ["30050022", "ABRACADEIRA FLEX PT 950MM 8,8MM 250MM"],
-      ["30051093", "ABRACADEIRA ID GUARD TEC EL VELC VD"],
       ["30050117", "AFASTADOR ARM SEC AC 1010/20 900MM"],
       ["30050149", "ALCA PREF DISTR CA 336,4MCM"],
       ["30050153", "ALCA PREF DISTR CA CAA 3/0AWG"],
@@ -338,17 +361,10 @@
       ["30050337", "ANILHA PVC NUMERO TRES 9A12,6MM"],
       ["30050338", "ANILHA PVC NUMERO UM 9A12,6MM"],
       ["30050339", "ANILHA PVC NUMERO ZERO 9A12,6MM"],
-      ["30050361", "APITO TP C/CORDAO GUARD"],
       ["30050393", "ARMACAO P/ISOL SEC 1 ESTR DES: AMR-060"],
       ["30050394", "ARMACAO P/ISOL SEC AC 1010 1020 2 ESTR"],
       ["30050463", "ARRUELA LISA QUAD ACO CARB 18MM 3MM"],
-      ["30050515", "BANDEIRA SINAL S/CABO EDP"],
       ["30050725", "BLINDAGEM COMPLETA SEC TRAFO DIST TRI"],
-      ["30050777", "BLOQUEADOR SOLAR FPS 30 FR 120G 68"],
-      ["30059253", "BLOQUEADOR SOLAR FPS 60 BIS 120G 70"],
-      ["30050947", "BOLSA TRANSP P/CAPACETE VISEIRA"],
-      ["30050945", "BOLSA TRANSP P/LUVA ISOL"],
-      ["30050951", "BOLSA TRANSP P/LV MAN ISL"],
       ["30051100", "BRACO C AC 13,8KV"],
       ["30051106", "BRACO L FOFO NOD 15KV"],
       ["10050583", "CABO ANTIF AL 1X1X16MM2+16MM2 0,6-1KV"],
@@ -372,63 +388,8 @@
       ["30051751", "CABO WPP CU 50MM2 CZ"],
       ["30054644", "CAIXA MED ENER P/TCS MEDIC 460MM 140MM"],
       ["30054645", "CAIXA MED ENER S/ABER 300MM 200MM"],
-      ["30052378", "CAIXA ORGANIZADORA PP 130 L PRETO PITLOG"],
-      ["30051966", "CALCA SEG MOTOSSERRISTA T:G"],
-      ["30051967", "CALCA SEG MOTOSSERRISTA T:GG"],
-      ["30051968", "CALCA SEG MOTOSSERRISTA T:M"],
-      ["30051969", "CALCA SEG MOTOSSERRISTA T:P"],
-      ["30051943", "CALCA SEG OP ANTI T:EG"],
-      ["30051937", "CALCA SEG OP ANTI T:EGG"],
-      ["30051938", "CALCA SEG OP ANTI T:EGGG"],
-      ["30051940", "CALCA SEG OP ANTI T:GG"],
-      ["30051941", "CALCA SEG OP ANTI T:M"],
-      ["30051942", "CALCA SEG OP ANTI T:P"],
-      ["30051063", "CALCADO SEG BOTIN 38"],
-      ["30052046", "CALCADO SEG BOTIN 38"],
-      ["30051064", "CALCADO SEG BOTIN 39"],
-      ["30052047", "CALCADO SEG BOTIN 39"],
-      ["30052048", "CALCADO SEG BOTIN 40"],
-      ["30052050", "CALCADO SEG BOTIN 42"],
-      ["30052051", "CALCADO SEG BOTIN 43"],
-      ["30052052", "CALCADO SEG BOTIN 44"],
-      ["30052053", "CALCADO SEG BOTIN 45"],
-      ["30051052", "CALCADO SEG BOTIN CL ELET 38"],
-      ["30051053", "CALCADO SEG BOTIN CL ELET 39"],
-      ["30051054", "CALCADO SEG BOTIN CL ELET 40"],
-      ["30051055", "CALCADO SEG BOTIN CL ELET 41"],
-      ["30051058", "CALCADO SEG BOTIN CL ELET 44"],
-      ["30052062", "CALCADO SEG BOTIN ELETRIC 37"],
-      ["30052065", "CALCADO SEG BOTIN ELETRIC COUR CUR CR 36"],
-      ["30051067", "CALCADO SEG COT ELET 42"],
-      ["30051068", "CALCADO SEG COT ELET 43"],
-      ["30051069", "CALCADO SEG COT ELET 45"],
       ["30052090", "CALCO AJUS AC 1020 138MM"],
-      ["30052244", "CAMISA OP ANT MASC G."],
-      ["30052237", "CAMISA OP ANTI FEM G"],
-      ["30052238", "CAMISA OP ANTI FEM GG"],
-      ["30052239", "CAMISA OP ANTI FEM M"],
-      ["30052240", "CAMISA OP ANTI FEM P"],
-      ["30052246", "CAMISA OP ANTI M"],
-      ["30052243", "CAMISA OP ANTI MASC EGG"],
-      ["30052247", "CAMISA OP ANTI P"],
-      ["30052245", "CAMISA OPERACIONAL ANTI CHAMA GG"],
-      ["30052248", "CAMISA OPERACIONAL ANTI CHAMA TAM XG"],
-      ["30052331", "CAMISETA ALG 100PCT G"],
-      ["30052330", "CAMISETA ALGO 100PCT CAR EGG"],
-      ["30052332", "CAMISETA ALGO 100PCT CAR GG"],
-      ["30052333", "CAMISETA ALGO 100PCT CAR M"],
-      ["30052334", "CAMISETA ALGO 100PCT CAR P"],
-      ["30052356", "CAMISETA MALH ANTI-CHAM G"],
-      ["30052357", "CAMISETA MALH ANTI-CHAM GG"],
-      ["30052358", "CAMISETA MALH ANTI-CHAM M"],
-      ["30052359", "CAMISETA MALH ANTI-CHAM P"],
-      ["30052360", "CAMISETA MALH ANTI-CHAM XG"],
       ["30052558", "CANTONEIRA SUPORTE AUX RDC ACO CARB"],
-      ["30052624", "CAPACETE SEG C/ABA FRON LJ"],
-      ["30052623", "CAPACETE SEGURANCA C/ABA FRON BR"],
-      ["30052657", "CARNEIRA C/JUG CAP SEGURANCA STAN ON"],
-      ["30052658", "CARNEIRA C/JUG FAZ-TRAC CAP SEGURANCA"],
-      ["30052957", "CHAVE CALIBR 10P 600V CA 20A C/TOM"],
       ["10051358", "CHAVE FUS RELIG 15KV 100A MANUAL"],
       ["10051364", "CHAVE FUSIVEL 36,2KV 300A MANUAL"],
       ["10051426", "CHAVE SEC BYP 15KV 630A MANUAL D-E"],
@@ -440,23 +401,7 @@
       ["30053138", "CINTA POSTE AC ZC F 220MM B-22"],
       ["30053140", "CINTA POSTE AC ZC F 240MM B-24"],
       ["30053141", "CINTA POSTE AC ZC F 260MM B-26"],
-      ["30053241", "CINTO P/CALCA PA"],
-      ["30053250", "CINTO SEG PARAQUEDISTA T2 LEAL"],
-      ["30053252", "CINTO SEGUR PARAQ LV CEST AEREA T:1"],
-      ["30053253", "CINTO SEGUR PARAQ LV CEST AEREA T:2"],
-      ["30053255", "CINTO SEGUR PRQ T:1 LEAL"],
       ["30053274", "CJ EMENDA CABO CONCENTRICO XLPE"],
-      ["30053280", "CJ IMPERMEAVEL EXG"],
-      ["30053281", "CJ IMPERMEAVEL G"],
-      ["30053282", "CJ IMPERMEAVEL GG"],
-      ["30053283", "CJ IMPERMEAVEL M"],
-      ["30053284", "CJ IMPERMEAVEL P"],
-      ["30053317", "COBERTURA PROT ESTRIBO/GLV 15KV"],
-      ["30053319", "COBERTURA PROT PARA-RAIO 13,8KV"],
-      ["30053409", "COLETE SINAL C/REFL G"],
-      ["30053408", "COLETE SINAL EG"],
-      ["30053410", "COLETE SINAL GG"],
-      ["30053411", "COLETE SINAL M"],
       ["30053432", "CON CNH RM III-IV-V CU 1,5A21,15MM2"],
       ["30053435", "CON CUNHA RAMAL I CU 8,36A35MM2"],
       ["30053436", "CON CUNHA RAMAL VII CU 21,15A70MM2"],
@@ -468,7 +413,6 @@
       ["10051773", "CONCENTR PRIM ENERG 3F RED CEL LANDIS"],
       ["10051778", "CONCENTR SEC ENERG 3F 120/240V"],
       ["10051781", "CONCENTR SEC ENERG 3F RF"],
-      ["30053479", "CONE SINAL PVC 750MM C/FX REFL"],
       ["30053521", "CONECT CUNH RAMAL TP II CU 13,3A35MM2"],
       ["30053522", "CONECT CUNH RAMAL TP VI CU 33,63A70MM2"],
       ["30053529", "CONECT ESTRAN TP 5 LG AL 95A120MM2"],
@@ -487,7 +431,6 @@
       ["30053944", "CONECTOR PERF RD 16-120MM2 4-35MM2"],
       ["30053945", "CONECTOR PERF RD 16-95MM2 1,5-10MM2"],
       ["30053946", "CONECTOR PERF RD 25-120MM2 25-120MM2"],
-      ["30054479", "CORDA SEG LINHA VIDA"],
       ["30054529", "CPU CONCENTR SEC 80A300V 1A18V"],
       ["30054528", "CPU CONCENTR SECUND 120V 15-100A 60HZ"],
       ["30054577", "CRUZETA P/POSTE AC 1010/20 2M"],
@@ -524,24 +467,15 @@
       ["30055136", "ENVELOPE PE 400MM 484MM"],
       ["30055224", "ESPACADOR AUT LOSANG 13,8KV"],
       ["30055238", "ESPACADOR P/REDE AEREA SEC 1/0A336,4AWG"],
-      ["30055318", "ESTOJO P/OCULOS SEG"],
       ["30055321", "ESTRIBO DERIV CU ESTANHADO E MP-07-02"],
       ["30055741", "FIO AMARRACAO 4AWG AL"],
       ["30055703", "FIO ISOL AL XPLE PT 1C 10MM2 600V"],
-      ["30055743", "FITA ANCOR SLI 1,2M"],
-      ["30055746", "FITA ANCOR TUB 1,2M"],
-      ["30055747", "FITA ANCOR TUB 1,5M"],
-      ["30055748", "FITA ANCOR TUB 600MM"],
-      ["30055749", "FITA ANCOR TUB 800MM"],
-      ["30055808", "FITA DEMARC REF SINAL CANT"],
-      ["30055806", "FITA DEMARC REF SINAL CANT C/CARRET"],
       ["30055789", "FITA ISOL ADES PT 19MM RL 20M"],
       ["30055854", "FONTE ALIMENT 90A240V 7,5W"],
       ["30055937", "FORMULARIO COMUM NAO CONFORMID NUC 50X2V"],
       ["30055940", "FORMULARIO CONFEC LIUC BT IND MT 50X2VIA"],
       ["30055949", "FORMULARIO LEVANTAM CARGA INSTAL LEC50X2"],
       ["30055954", "FORMULARIO TERMO OCORR INSP 210MM 297MM"],
-      ["30056018", "FREIO DESCENSOR EDDY AUTOBLOCANTE"],
       ["30056131", "GANCHO SUST P/CAB ANT-FURT CONC 11,6MM"],
       ["30056254", "GRAMPO P/ISOL T-1 AC 1020"],
       ["30056366", "HASTE AT SIMPL AC 1020 COBR 5/8POL 2,4M"],
@@ -550,15 +484,8 @@
       ["30056490", "ISOLADOR ELET PILAR AUTOTRAV POLIM 15KV"],
       ["30056455", "ISOLADOR ELETR BAST POLIM 15KV"],
       ["30056487", "ISOLADOR ELETR CAST PORCEL 25KV 600V"],
-      ["30056578", "JAQUETA OP ANTI EG 33"],
-      ["30056574", "JAQUETA OP ANTI G 33"],
-      ["30056575", "JAQUETA OP ANTI GG 33"],
-      ["30056576", "JAQUETA OP ANTI M 33"],
-      ["30056577", "JAQUETA OP ANTI P 33"],
       ["30056637", "KIT ACESS PRESILHA ALCA"],
       ["30056651", "KIT CHICOTE MED INDIRETA BT 1,8M"],
-      ["30056758", "KIT PROT FAC"],
-      ["30056767", "KIT REPARO CONE SINALIZACAO"],
       ["30056851", "LACO PREF LAT DP CA CAA NU 1/0AWG"],
       ["30056853", "LACO PREF LAT DP CA CAA NU 336,4MCM"],
       ["30056856", "LACO PREF ROLD CA NU 1/0AWG"],
@@ -568,52 +495,12 @@
       ["30056883", "LACRE PC AZ EDP 130MM"],
       ["30060049", "LACRE PC VM"],
       ["30056893", "LAMINA DESLIG LIGA CO BZ 15KV 300A 285MM"],
-      ["30057009", "LANTERNA CAB P/CAP ELAST"],
-      ["30057223", "LUVA COB LUVA ISOL COUR VAQ T:8"],
-      ["30057224", "LUVA COB LUVA ISOL COUR VAQ T:8,5"],
-      ["30057221", "LUVA COB LUVA ISOL T:10"],
-      ["30057222", "LUVA COB LUVA ISOL T:10,5"],
-      ["30057225", "LUVA COB LUVA ISOL T:9"],
-      ["30057226", "LUVA COB LUVA ISOL T:9,5"],
       ["30057271", "LUVA EMENDA CABO COMPR LG AL ASTM 1100 1"],
       ["30057279", "LUVA EMENDA CB COMPR AL 21,15MM2"],
       ["30057280", "LUVA EMENDA CB COMPR AL 53,47MM2"],
       ["30057270", "LUVA EMENDA CB COMPR AL 85,02MM2"],
       ["30057277", "LUVA EMENDA CB COMPR AL ASTM1100 300M2"],
-      ["30057306", "LUVA ISOL I CL:1 BORR T:9 10KV"],
-      ["30057327", "LUVA ISOL II CL:0 BORR T: 8,5; 5KV"],
-      ["30057323", "LUVA ISOL II CL:0 BORR T:10 5KV"],
-      ["30057324", "LUVA ISOL II CL:0 BORR T:10,5 5KV"],
-      ["30057326", "LUVA ISOL II CL:0 BORR T:8 5KV"],
-      ["30057329", "LUVA ISOL II CL:0 BORR T:9 5KV"],
-      ["30057330", "LUVA ISOL II CL:0 BORR T:9,5 5KV"],
-      ["30057336", "LUVA ISOL II CL:1 BORR T:10 10KV"],
-      ["30057337", "LUVA ISOL II CL:1 BORR T:10,5 10KV"],
-      ["30057339", "LUVA ISOL II CL:1 BORR T:9 7,5KV"],
-      ["30057340", "LUVA ISOL II CL:1 BORR T:9,5 7,5KV"],
-      ["30057341", "LUVA ISOL II CL:2 BORR T:10 20KV"],
-      ["30057342", "LUVA ISOL II CL:2 BORR T:10,5 20KV"],
-      ["30057344", "LUVA ISOL II CL:2 BORR T:9 20KV"],
-      ["30057345", "LUVA ISOL II CL:2 BORR T:9,5 20KV"],
-      ["30057357", "LUVA ISOL II CL:4 BORR T:9,5 40KV"],
-      ["30057371", "LUVA POLIAMIDA COM BANHO NITRILICO T:10"],
-      ["30057406", "LUVA SEG ALGO SUEDINE T:10"],
-      ["30057410", "LUVA SEG PA"],
-      ["30057374", "LUVA SEG PA T:9"],
-      ["30057415", "LUVA SEG VAQ CZ T:M"],
-      ["30057411", "LUVA SEGURANCA NITRILICA T:10"],
-      ["30057413", "LUVA SEGURANCA VAQUETA T:G"],
-      ["30057416", "LUVA SEGURANCA VAQUETA T:P"],
-      ["30057430", "MACACAO PROT AGENT QUIM T:G"],
-      ["30057433", "MACACAO PROT AGENT QUIM T:XG"],
-      ["30057439", "MACACAO PROTEC CONTRA INSET T:G"],
-      ["30057440", "MACACAO PROTEC CONTRA INSET T:M APIC155"],
-      ["30057441", "MACACAO PROTEC CONTRA INSET T:XG"],
-      ["30057442", "MACACAO PROTEC CONTRA INSET T:XXG"],
-      ["30057482", "MANGA SEGUR TAM. GRANDE TP:ISOL II CL:2 BORR LR"],
-      ["30057483", "MANGA SEGUR TAM. MÉDIO TP:ISOL II CL:2 BORR LR"],
       ["30057505", "MANILHA SAP ACF FOFO NOD 5000DAN"],
-      ["30057517", "MANTA REPAR CAB AEREO 15KV"],
       ["30057525", "MAO FRANCESA FERR CANT TP 1 AC"],
       ["30057526", "MAO FRANCESA FERR CANT TP 2 AC"],
       ["30057527", "MAO FRANCESA FERR CANT TP 3 AC"],
@@ -637,21 +524,12 @@
       ["10053416", "MED ELETR MULTIF AR CME 3EL 4F 280V 2,5A"],
       ["10053455", "MED ELETR TB ATIV 3F 120V 15A 1PCT"],
       ["10053492", "MEDIDOR 15A"],
-      ["30057721", "MOCHILA EPI TEC 40L"],
       ["10053422", "MOD ELETR 1EL 120V 15A"],
       ["10053661", "MOD SGP M LANDIS E13 1EL 2F 120V 15A"],
       ["10053662", "MOD SGP M LANDIS E13 2EL 3F 240V 15A"],
       ["10053663", "MOD SGP M LANDIS E13 3EL 4F 120V 15A"],
       ["10053748", "MODULO EL TELEMED RED CEL 1A"],
       ["10053754", "MODULO ELETRON TELEMED RF C410-IR01 LAND"],
-      ["30057848", "MOSQUETAO MET 25KN"],
-      ["30057912", "OCULOS DE SEGURANCA SOBREPOR UVEX"],
-      ["30057913", "OCULOS SEG C/LED"],
-      ["30057914", "OCULOS SEG CINZA"],
-      ["30057911", "OCULOS SEG INC"],
-      ["30057926", "OCULOS SEG INCOLOR"],
-      ["30057931", "OCULOS SEG LENT UN FUME / CINZA"],
-      ["30057937", "OCULOS SEG SOBREP INCO 3M"],
       ["30058097", "PARAF ESPAC M 16MM PAS:2 500MM AC 1020"],
       ["30058099", "PARAF ESPAC M G 16MM PAS:2 400MM AC 1020"],
       ["30058100", "PARAF ESPAC M G 16MM PAS:2 450MM AC 1020"],
@@ -688,36 +566,24 @@
       ["30058700", "PELICULA REFLET AUTOADESIV N 7"],
       ["30058701", "PELICULA REFLET AUTOADESIV N 8"],
       ["30058702", "PELICULA REFLET AUTOADESIV NUM 0"],
-      ["30058750", "PERNEIRA DE SEGURANCA G"],
       ["30058796", "PINO P/ISOL 15-35KV RSC 169MM AC"],
       ["30058799", "PINO P/ISOL 15KV RSC M 294MM ACO CARB"],
       ["30058801", "PINO P/ISOL 194MM AC"],
-      ["30058986", "PLACA SINAL NAO OPERE ESTE EQUIPAMENTO"],
-      ["30058988", "PLACA SINAL PVC P/PEDESTRE"],
       ["30059052", "PORCA OLH AC 1020 16MM M"],
       ["30059102", "PORTA FUSIVEL TIPO C CZ 15KV 100A"],
       ["10054760", "POSTE CIRC SEC DUAS PART FIB 12M 600DAN"],
       ["10054952", "POSTE FIBRA CIRCULAR 10M 600DAN 3P EMERG"],
-      ["30059227", "PROTETOR AUR CON"],
-      ["30059229", "PROTETOR AUR PLUG"],
-      ["30059233", "PROTETOR CRUZ CONTRA PASSAROS POLIM"],
-      ["30056759", "PROTETOR FAC C/VIS PC ES.DT.PDN.00294"],
-      ["30059240", "PROTETOR LAB FPS30"],
-      ["30059241", "PROTETOR NUC PESC OREL"],
       ["30059243", "PROTETOR P/ TIRANTE DE 1/4"],
-      ["30059251", "PROTETOR SOLAR FPS 30 120G"],
       ["10055195", "RADIO COM COMUNICACAO RF BLUET BAT"],
       ["30059292", "RADIO COM CONCEN PRIM"],
       ["30059293", "RADIO COMUNICACAO RF 915MHZ RS232"],
       ["30059294", "RADIO DIG RF 902A928MHZ PINO 30027900"],
-      ["30059464", "REPELENTE FR 120ML"],
       ["30059992", "SAPATILHA P/PREF AC 1020 54MM 75MM"],
       ["30060010", "SELA AC 1010/20 CRUZ AC"],
       ["30060011", "SELA AC 1010/20 CRUZ MAD CONCR"],
       ["30060047", "SELO LACRACAO STC POLICARBONATO LARANJA"],
       ["30060050", "SELO SEG SEMI BARR AC AZ 300MM"],
       ["30060082", "SEPAR FAS 6A336,4AWG POLIM"],
-      ["30060132", "SINALIZ LUM PORTATIL NOTURNO"],
       ["30060258", "SUP EQUIP I AC 1020 CIRC 255MM"],
       ["30060260", "SUP EQUIP I AC 1020 CIRC 285MM"],
       ["30060263", "SUP EQUIP III AC 1020 CIRC 255MM"],
@@ -727,10 +593,6 @@
       ["30060343", "SUPORTE FIX EXTENS CONS SEC SMC AC 1020"],
       ["30060349", "SUPORTE FIX P/NUM REFL PC 440MM 95MM 4MM"],
       ["30060354", "SUPORTE FIX T AC 1020"],
-      ["30060464", "TALABARTE DUPLO Y LEAL"],
-      ["30060469", "TALABARTE P/CINT LV CEST AEREA"],
-      ["30060475", "TALABARTE POS 2M LEAL"],
-      ["30060457", "TALABARTE POS 3M"],
       ["30060614", "TERM MOD EX C/CONECTOR 35KV 400MM2"],
       ["30060616", "TERM MOD EX C/CONECTOR 8,7-15KV 240MM2"],
       ["30060682", "TERMINAL ELET BAND TP 1"],
@@ -753,18 +615,196 @@
       ["10057205", "TRAFO DIST 3F 15KV 220/127V 150KVA MV"],
       ["10057207", "TRAFO DIST 3F 15KV 220/127V 15KVA MV"],
       ["10057214", "TRAFO DIST 3F 15KV 220/127V 30KVA MV"],
-      ["10057217", "TRAFO DIST 3F 15KV 220/127V 45KVA MV"],
+      ["10057217", "TRAFO DIST 3F 15KV 220/127V 45KVA MV"]
+    ];
+
+    // Lista pré-definida de EPIs e EPCs:
+    const epiEpcRawData = [
+      ["30051093", "ABRACADEIRA ID GUARD TEC EL VELC VD"],
+      ["30050361", "APITO TP C/CORDAO GUARD"],
+      ["30050515", "BANDEIRA SINAL S/CABO EDP"],
+      ["30050777", "BLOQUEADOR SOLAR FPS 30 FR 120G 68"],
+      ["30059253", "BLOQUEADOR SOLAR FPS 60 BIS 120G 70"],
+      ["30050947", "BOLSA TRANSP P/CAPACETE VISEIRA"],
+      ["30050945", "BOLSA TRANSP P/LUVA ISOL"],
+      ["30050951", "BOLSA TRANSP P/LV MAN ISL"],
+      ["30052378", "CAIXA ORGANIZADORA PP 130 L PRETO PITLOG"],
+      ["30051966", "CALCA SEG MOTOSSERRISTA T:G"],
+      ["30051967", "CALCA SEG MOTOSSERRISTA T:GG"],
+      ["30051968", "CALCA SEG MOTOSSERRISTA T:M"],
+      ["30051969", "CALCA SEG MOTOSSERRISTA T:P"],
+      ["30051943", "CALCA SEG OP ANTI T:EG"],
+      ["30051937", "CALCA SEG OP ANTI T:EGG"],
+      ["30051938", "CALCA SEG OP ANTI T:EGGG"],
+      ["30051940", "CALCA SEG OP ANTI T:GG"],
+      ["30051941", "CALCA SEG OP ANTI T:M"],
+      ["30051942", "CALCA SEG OP ANTI T:P"],
+      ["30051063", "CALCADO SEG BOTIN 38"],
+      ["30052046", "CALCADO SEG BOTIN 38"],
+      ["30051064", "CALCADO SEG BOTIN 39"],
+      ["30052047", "CALCADO SEG BOTIN 39"],
+      ["30052048", "CALCADO SEG BOTIN 40"],
+      ["30052050", "CALCADO SEG BOTIN 42"],
+      ["30052051", "CALCADO SEG BOTIN 43"],
+      ["30052052", "CALCADO SEG BOTIN 44"],
+      ["30052053", "CALCADO SEG BOTIN 45"],
+      ["30051052", "CALCADO SEG BOTIN CL ELET 38"],
+      ["30051053", "CALCADO SEG BOTIN CL ELET 39"],
+      ["30051054", "CALCADO SEG BOTIN CL ELET 40"],
+      ["30051055", "CALCADO SEG BOTIN CL ELET 41"],
+      ["30051058", "CALCADO SEG BOTIN CL ELET 44"],
+      ["30052062", "CALCADO SEG BOTIN ELETRIC 37"],
+      ["30052065", "CALCADO SEG BOTIN ELETRIC COUR CUR CR 36"],
+      ["30051067", "CALCADO SEG COT ELET 42"],
+      ["30051068", "CALCADO SEG COT ELET 43"],
+      ["30051069", "CALCADO SEG COT ELET 45"],
+      ["30052244", "CAMISA OP ANT MASC G."],
+      ["30052237", "CAMISA OP ANTI FEM G"],
+      ["30052238", "CAMISA OP ANTI FEM GG"],
+      ["30052239", "CAMISA OP ANTI FEM M"],
+      ["30052240", "CAMISA OP ANTI FEM P"],
+      ["30052246", "CAMISA OP ANTI M"],
+      ["30052243", "CAMISA OP ANTI MASC EGG"],
+      ["30052247", "CAMISA OP ANTI P"],
+      ["30052245", "CAMISA OPERACIONAL ANTI CHAMA GG"],
+      ["30052248", "CAMISA OPERACIONAL ANTI CHAMA TAM XG"],
+      ["30052331", "CAMISETA ALG 100PCT G"],
+      ["30052330", "CAMISETA ALGO 100PCT CAR EGG"],
+      ["30052332", "CAMISETA ALGO 100PCT CAR GG"],
+      ["30052333", "CAMISETA ALGO 100PCT CAR M"],
+      ["30052334", "CAMISETA ALGO 100PCT CAR P"],
+      ["30052356", "CAMISETA MALH ANTI-CHAM G"],
+      ["30052357", "CAMISETA MALH ANTI-CHAM GG"],
+      ["30052358", "CAMISETA MALH ANTI-CHAM M"],
+      ["30052359", "CAMISETA MALH ANTI-CHAM P"],
+      ["30052360", "CAMISETA MALH ANTI-CHAM XG"],
+      ["30052624", "CAPACETE SEG C/ABA FRON LJ"],
+      ["30052623", "CAPACETE SEGURANCA C/ABA FRON BR"],
+      ["30052657", "CARNEIRA C/JUG CAP SEGURANCA STAN ON"],
+      ["30052658", "CARNEIRA C/JUG FAZ-TRAC CAP SEGURANCA"],
+      ["30052957", "CHAVE CALIBR 10P 600V CA 20A C/TOM"],
+      ["30053241", "CINTO P/CALCA PA"],
+      ["30053250", "CINTO SEG PARAQUEDISTA T2 LEAL"],
+      ["30053252", "CINTO SEGUR PARAQ LV CEST AEREA T:1"],
+      ["30053253", "CINTO SEGUR PARAQ LV CEST AEREA T:2"],
+      ["30053255", "CINTO SEGUR PRQ T:1 LEAL"],
+      ["30053280", "CJ IMPERMEAVEL EXG"],
+      ["30053281", "CJ IMPERMEAVEL G"],
+      ["30053282", "CJ IMPERMEAVEL GG"],
+      ["30053283", "CJ IMPERMEAVEL M"],
+      ["30053284", "CJ IMPERMEAVEL P"],
+      ["30053317", "COBERTURA PROT ESTRIBO/GLV 15KV"],
+      ["30053319", "COBERTURA PROT PARA-RAIO 13,8KV"],
+      ["30053409", "COLETE SINAL C/REFL G"],
+      ["30053408", "COLETE SINAL EG"],
+      ["30053410", "COLETE SINAL GG"],
+      ["30053411", "COLETE SINAL M"],
+      ["30053479", "CONE SINAL PVC 750MM C/FX REFL"],
+      ["30054479", "CORDA SEG LINHA VIDA"],
+      ["30055318", "ESTOJO P/OCULOS SEG"],
+      ["30055743", "FITA ANCOR SLI 1,2M"],
+      ["30055746", "FITA ANCOR TUB 1,2M"],
+      ["30055747", "FITA ANCOR TUB 1,5M"],
+      ["30055748", "FITA ANCOR TUB 600MM"],
+      ["30055749", "FITA ANCOR TUB 800MM"],
+      ["30055808", "FITA DEMARC REF SINAL CANT"],
+      ["30055806", "FITA DEMARC REF SINAL CANT C/CARRET"],
+      ["30056018", "FREIO DESCENSOR EDDY AUTOBLOCANTE"],
+      ["30056578", "JAQUETA OP ANTI EG 33"],
+      ["30056574", "JAQUETA OP ANTI G 33"],
+      ["30056575", "JAQUETA OP ANTI GG 33"],
+      ["30056576", "JAQUETA OP ANTI M 33"],
+      ["30056577", "JAQUETA OP ANTI P 33"],
+      ["30056758", "KIT PROT FAC"],
+      ["30056767", "KIT REPARO CONE SINALIZACAO"],
+      ["30057009", "LANTERNA CAB P/CAP ELAST"],
+      ["30057223", "LUVA COB LUVA ISOL COUR VAQ T:8"],
+      ["30057224", "LUVA COB LUVA ISOL COUR VAQ T:8,5"],
+      ["30057221", "LUVA COB LUVA ISOL T:10"],
+      ["30057222", "LUVA COB LUVA ISOL T:10,5"],
+      ["30057225", "LUVA COB LUVA ISOL T:9"],
+      ["30057226", "LUVA COB LUVA ISOL T:9,5"],
+      ["30057306", "LUVA ISOL I CL:1 BORR T:9 10KV"],
+      ["30057327", "LUVA ISOL II CL:0 BORR T: 8,5; 5KV"],
+      ["30057323", "LUVA ISOL II CL:0 BORR T:10 5KV"],
+      ["30057324", "LUVA ISOL II CL:0 BORR T:10,5 5KV"],
+      ["30057326", "LUVA ISOL II CL:0 BORR T:8 5KV"],
+      ["30057329", "LUVA ISOL II CL:0 BORR T:9 5KV"],
+      ["30057330", "LUVA ISOL II CL:0 BORR T:9,5 5KV"],
+      ["30057336", "LUVA ISOL II CL:1 BORR T:10 10KV"],
+      ["30057337", "LUVA ISOL II CL:1 BORR T:10,5 10KV"],
+      ["30057339", "LUVA ISOL II CL:1 BORR T:9 7,5KV"],
+      ["30057340", "LUVA ISOL II CL:1 BORR T:9,5 7,5KV"],
+      ["30057341", "LUVA ISOL II CL:2 BORR T:10 20KV"],
+      ["30057342", "LUVA ISOL II CL:2 BORR T:10,5 20KV"],
+      ["30057344", "LUVA ISOL II CL:2 BORR T:9 20KV"],
+      ["30057345", "LUVA ISOL II CL:2 BORR T:9,5 20KV"],
+      ["30057357", "LUVA ISOL II CL:4 BORR T:9,5 40KV"],
+      ["30057371", "LUVA POLIAMIDA COM BANHO NITRILICO T:10"],
+      ["30057406", "LUVA SEG ALGO SUEDINE T:10"],
+      ["30057410", "LUVA SEG PA"],
+      ["30057374", "LUVA SEG PA T:9"],
+      ["30057415", "LUVA SEG VAQ CZ T:M"],
+      ["30057411", "LUVA SEGURANCA NITRILICA T:10"],
+      ["30057413", "LUVA SEGURANCA VAQUETA T:G"],
+      ["30057416", "LUVA SEGURANCA VAQUETA T:P"],
+      ["30057430", "MACACAO PROT AGENT QUIM T:G"],
+      ["30057433", "MACACAO PROT AGENT QUIM T:XG"],
+      ["30057439", "MACACAO PROTEC CONTRA INSET T:G"],
+      ["30057440", "MACACAO PROTEC CONTRA INSET T:M APIC155"],
+      ["30057441", "MACACAO PROTEC CONTRA INSET T:XG"],
+      ["30057442", "MACACAO PROTEC CONTRA INSET T:XXG"],
+      ["30057482", "MANGA SEGUR TAM. GRANDE TP:ISOL II CL:2 BORR LR"],
+      ["30057483", "MANGA SEGUR TAM. MÉDIO TP:ISOL II CL:2 BORR LR"],
+      ["30057517", "MANTA REPAR CAB AEREO 15KV"],
+      ["30057721", "MOCHILA EPI TEC 40L"],
+      ["30057848", "MOSQUETAO MET 25KN"],
+      ["30057912", "OCULOS DE SEGURANCA SOBREPOR UVEX"],
+      ["30057913", "OCULOS SEG C/LED"],
+      ["30057914", "OCULOS SEG CINZA"],
+      ["30057911", "OCULOS SEG INC"],
+      ["30057926", "OCULOS SEG INCOLOR"],
+      ["30057931", "OCULOS SEG LENT UN FUME / CINZA"],
+      ["30057937", "OCULOS SEG SOBREP INCO 3M"],
+      ["30058750", "PERNEIRA DE SEGURANCA G"],
+      ["30058986", "PLACA SINAL NAO OPERE ESTE EQUIPAMENTO"],
+      ["30058988", "PLACA SINAL PVC P/PEDESTRE"],
+      ["30059227", "PROTETOR AUR CON"],
+      ["30059229", "PROTETOR AUR PLUG"],
+      ["30059233", "PROTETOR CRUZ CONTRA PASSAROS POLIM"],
+      ["30056759", "PROTETOR FAC C/VIS PC ES.DT.PDN.00294"],
+      ["30059240", "PROTETOR LAB FPS30"],
+      ["30059241", "PROTETOR NUC PESC OREL"],
+      ["30059251", "PROTETOR SOLAR FPS 30 120G"],
+      ["30059464", "REPELENTE FR 120ML"],
+      ["30060132", "SINALIZ LUM PORTATIL NOTURNO"],
+      ["30060464", "TALABARTE DUPLO Y LEAL"],
+      ["30060469", "TALABARTE P/CINT LV CEST AEREA"],
+      ["30060475", "TALABARTE POS 2M LEAL"],
+      ["30060457", "TALABARTE POS 3M"],
       ["30061258", "TRAVA QUEDAS LEAL"]
     ];
 
-    let items = rawData.map(([code, name], index) => ({
-      id: index,
-      code,
-      name,
-      quantity: 1,
-      selected: false
-    }));
+    const catalogByCategory = {
+      materials: materialsRawData.map(([code, name], index) => ({
+        id: `mat_${index}`,
+        displayNumber: index + 1,
+        code,
+        name,
+        quantity: 1,
+        selected: false
+      })),
+      epi_epc: epiEpcRawData.map(([code, name], index) => ({
+        id: `epi_${index}`,
+        displayNumber: index + 1,
+        code,
+        name,
+        quantity: 1,
+        selected: false
+      }))
+    };
 
+    let activeCategory = 'materials'; // 'materials' ou 'epi_epc'
     let currentViewMode = 'photo-grid';
     let searchQuery = '';
     let requestMode = 'nt'; // 'nt' ou 'transfer'
@@ -789,7 +829,13 @@
     const statTotalItems = document.getElementById('statTotalItems');
     const statSelected = document.getElementById('statSelected');
     const sidebarPanel = document.getElementById('sidebarPanel');
+    const sidebarTitle = document.getElementById('sidebarTitle');
     const whatsappGroupBtn = document.getElementById('whatsappGroupBtn');
+
+    const catMaterialsBtn = document.getElementById('catMaterialsBtn');
+    const catEpiEpcBtn = document.getElementById('catEpiEpcBtn');
+    const materialsControlsSection = document.getElementById('materialsControlsSection');
+    const epiEpcInfoSection = document.getElementById('epiEpcInfoSection');
 
     // Mode & Vehicle Dropdown References
     const modeNtBtn = document.getElementById('modeNtBtn');
@@ -824,14 +870,42 @@
     let isMobileCartState = false;
     let skipNextPopstate = false;
 
+    function getCurrentItems() {
+      return catalogByCategory[activeCategory];
+    }
+
     function init() {
-      statTotalItems.textContent = items.length;
       whatsappGroupBtn.href = WHATSAPP_GROUP_URL;
       renderAllVehicleLists();
+      updateCategoryUI();
       renderItems();
       updateSidebar();
       setupEventListeners();
     }
+
+    function updateCategoryUI() {
+      const activeCatClass = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-[#00ff66]/20 text-neon-green border border-neon-green/30";
+      const inactiveCatClass = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white border border-transparent";
+
+      catMaterialsBtn.className = activeCategory === 'materials' ? activeCatClass : inactiveCatClass;
+      catEpiEpcBtn.className = activeCategory === 'epi_epc' ? activeCatClass : inactiveCatClass;
+
+      const isMaterials = activeCategory === 'materials';
+      materialsControlsSection.classList.toggle('hidden', !isMaterials);
+      epiEpcInfoSection.classList.toggle('hidden', isMaterials);
+      sidebarTitle.textContent = isMaterials ? 'RESUMO DA REQUISIÇÃO' : 'RESUMO DE EPIs E EPCs';
+
+      statTotalItems.textContent = getCurrentItems().length;
+    }
+
+    window.setActiveCategory = function(category) {
+      if (activeCategory === category) return;
+      activeCategory = category;
+      itemsContainerWrapper.scrollTop = 0;
+      updateCategoryUI();
+      renderItems();
+      updateSidebar();
+    };
 
     function buildVehicleOptionsHtml(currentSelection, onSelectFnName, allowNoVehicle = true) {
       const listToRender = allowNoVehicle 
@@ -903,7 +977,8 @@
     };
 
     function getFilteredItems() {
-      return items.filter(item => {
+      const currentList = getCurrentItems();
+      return currentList.filter(item => {
         return !searchQuery || 
           item.code.toLowerCase().includes(searchQuery.toLowerCase()) || 
           item.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -929,7 +1004,7 @@
           <div class="h-64 flex flex-col items-center justify-center text-center p-6 text-slate-400 border border-dashed border-[#1c3c44] rounded-2xl">
             <i class="fa-solid fa-magnifying-glass text-3xl mb-3 text-slate-500"></i>
             <p class="text-sm font-medium text-slate-200">Nenhum item encontrado</p>
-            <p class="text-xs text-slate-400 mt-1">Tente pesquisar por outros termos ou crie um novo material.</p>
+            <p class="text-xs text-slate-400 mt-1">Tente pesquisar por outro código ou descrição.</p>
           </div>
         `;
         return;
@@ -950,7 +1025,7 @@
         const isSelected = item.selected;
         
         return `
-          <div data-id="${item.id}" class="custom-card rounded-xl p-4 transition-all flex flex-col justify-between gap-4 cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem(${item.id})">
+          <div data-id="${item.id}" class="custom-card rounded-xl p-4 transition-all flex flex-col justify-between gap-4 cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem('${item.id}')">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="font-mono text-xs font-bold text-neon-green bg-[#193339] border border-neon-green/30 px-2 py-0.5 rounded">
@@ -961,7 +1036,7 @@
                     <i class="fa-solid fa-eye"></i>
                     <span>Visualizar</span>
                   </button>
-                  <span class="text-[10px] text-slate-400 font-mono">#${item.id + 1}</span>
+                  <span class="text-[10px] text-slate-400 font-mono">#${item.displayNumber}</span>
                 </div>
               </div>
 
@@ -972,17 +1047,17 @@
 
             <div class="pt-3 border-t border-[#1c3c44] flex items-center justify-between gap-3" onclick="event.stopPropagation();">
               <div class="flex items-center gap-1 custom-item-bg border border-[#1c3c44] rounded-lg p-1">
-                <button onclick="updateQty(${item.id}, -1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
+                <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
                   <i class="fa-solid fa-minus text-[10px]"></i>
                 </button>
-                <input type="number" min="1" value="${item.quantity}" onchange="setQty(${item.id}, this.value)"
+                <input type="number" min="1" value="${item.quantity}" onchange="setQty('${item.id}', this.value)"
                   class="w-10 text-center font-mono text-xs font-bold bg-transparent text-neon-green outline-none">
-                <button onclick="updateQty(${item.id}, 1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
+                <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
                   <i class="fa-solid fa-plus text-[10px]"></i>
                 </button>
               </div>
 
-              <button onclick="toggleSelectItem(${item.id})" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${isSelected ? 'bg-neon-green text-[#0f2228] hover:brightness-110' : 'bg-[#193339] text-slate-200 hover:text-white'}">
+              <button onclick="toggleSelectItem('${item.id}')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${isSelected ? 'bg-neon-green text-[#0f2228] hover:brightness-110' : 'bg-[#193339] text-slate-200 hover:text-white'}">
                 <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-plus'}"></i>
                 <span>${isSelected ? 'SELECIONADO' : 'SELECIONAR'}</span>
               </button>
@@ -1001,7 +1076,7 @@
         const primarySrc = `${encodedCode}.${photoExtensions[0]}`;
 
         return `
-          <div data-id="${item.id}" class="custom-card rounded-xl overflow-hidden transition-all flex flex-col justify-between cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem(${item.id})">
+          <div data-id="${item.id}" class="custom-card rounded-xl overflow-hidden transition-all flex flex-col justify-between cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem('${item.id}')">
             <div>
               <div class="relative h-44 bg-[#0b191d] border-b border-[#1c3c44] flex items-center justify-center p-2 overflow-hidden">
                 <img
@@ -1035,7 +1110,7 @@
 
               <div class="p-4 pb-2">
                 <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono mb-1">
-                  <span>ITEM #${item.id + 1}</span>
+                  <span>ITEM #${item.displayNumber}</span>
                   <span>${isSelected ? 'NA REQUISIÇÃO' : 'TOQUE P/ SELECIONAR'}</span>
                 </div>
                 <h3 class="text-sm font-medium text-white leading-snug line-clamp-2">
@@ -1046,17 +1121,17 @@
 
             <div class="p-4 pt-3 border-t border-[#1c3c44] flex items-center justify-between gap-2.5" onclick="event.stopPropagation();">
               <div class="flex items-center gap-1 custom-item-bg border border-[#1c3c44] rounded-lg p-1">
-                <button onclick="updateQty(${item.id}, -1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
+                <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
                   <i class="fa-solid fa-minus text-[10px]"></i>
                 </button>
-                <input type="number" min="1" value="${item.quantity}" onchange="setQty(${item.id}, this.value)"
+                <input type="number" min="1" value="${item.quantity}" onchange="setQty('${item.id}', this.value)"
                   class="w-10 text-center font-mono text-xs font-bold bg-transparent text-neon-green outline-none">
-                <button onclick="updateQty(${item.id}, 1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
+                <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-sm flex items-center justify-center">
                   <i class="fa-solid fa-plus text-[10px]"></i>
                 </button>
               </div>
 
-              <button onclick="toggleSelectItem(${item.id})" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isSelected ? 'bg-neon-green text-[#0f2228] hover:brightness-110' : 'bg-[#193339] text-slate-200 hover:text-white'}">
+              <button onclick="toggleSelectItem('${item.id}')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isSelected ? 'bg-neon-green text-[#0f2228] hover:brightness-110' : 'bg-[#193339] text-slate-200 hover:text-white'}">
                 <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-plus'}"></i>
                 <span>${isSelected ? 'SELECIONADO' : 'SELECIONAR'}</span>
               </button>
@@ -1102,9 +1177,9 @@
               ${filtered.map(item => {
                 const isSelected = item.selected;
                 return `
-                  <tr onclick="toggleSelectItem(${item.id})" class="cursor-pointer hover:bg-[#193339] transition-colors ${isSelected ? 'bg-[#00ff66]/10' : ''}">
+                  <tr onclick="toggleSelectItem('${item.id}')" class="cursor-pointer hover:bg-[#193339] transition-colors ${isSelected ? 'bg-[#00ff66]/10' : ''}">
                     <td class="p-3 text-center" onclick="event.stopPropagation();">
-                      <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectItem(${item.id})"
+                      <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectItem('${item.id}')"
                         class="w-4 h-4 rounded border-[#1c3c44] bg-[#0f2228] text-neon-green focus:ring-neon-green cursor-pointer">
                     </td>
                     <td class="p-3 font-mono font-bold text-neon-green">${item.code}</td>
@@ -1117,12 +1192,12 @@
                     </td>
                     <td class="p-3 text-center" onclick="event.stopPropagation();">
                       <div class="inline-flex items-center gap-1 custom-item-bg border border-[#1c3c44] rounded-lg p-0.5">
-                        <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-xs flex items-center justify-center">
+                        <button onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-xs flex items-center justify-center">
                           -
                         </button>
-                        <input type="number" min="1" value="${item.quantity}" onchange="setQty(${item.id}, this.value)"
+                        <input type="number" min="1" value="${item.quantity}" onchange="setQty('${item.id}', this.value)"
                           class="w-8 text-center font-mono text-xs font-bold bg-transparent text-neon-green outline-none">
-                        <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-xs flex items-center justify-center">
+                        <button onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded bg-[#132a30] hover:bg-[#0f2228] text-white font-bold text-xs flex items-center justify-center">
                           +
                         </button>
                       </div>
@@ -1137,7 +1212,7 @@
     }
 
     function updateSidebar() {
-      const selected = items.filter(i => i.selected);
+      const selected = getCurrentItems().filter(i => i.selected);
       const count = selected.length;
 
       statSelected.textContent = count;
@@ -1163,7 +1238,7 @@
             <span class="font-mono text-xs font-bold text-neon-green bg-[#0f2228] border border-neon-green/30 px-1.5 py-0.5 rounded shrink-0">
               ${item.code}
             </span>
-            <button onclick="toggleSelectItem(${item.id})" class="text-slate-400 hover:text-red-400 text-xs transition-colors p-0.5">
+            <button onclick="toggleSelectItem('${item.id}')" class="text-slate-400 hover:text-red-400 text-xs transition-colors p-0.5">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -1175,11 +1250,11 @@
           <div class="flex items-center justify-between pt-1 text-xs">
             <span class="text-slate-400">QTD Solicitada:</span>
             <div class="flex items-center gap-1 bg-[#0f2228] border border-[#1c3c44] rounded p-0.5">
-              <button onclick="updateQty(${item.id}, -1)" class="w-5 h-5 rounded hover:bg-[#132a30] text-white flex items-center justify-center">
+              <button onclick="updateQty('${item.id}', -1)" class="w-5 h-5 rounded hover:bg-[#132a30] text-white flex items-center justify-center">
                 -
               </button>
               <span class="font-mono font-bold text-neon-green w-6 text-center">${item.quantity}</span>
-              <button onclick="updateQty(${item.id}, 1)" class="w-5 h-5 rounded hover:bg-[#132a30] text-white flex items-center justify-center">
+              <button onclick="updateQty('${item.id}', 1)" class="w-5 h-5 rounded hover:bg-[#132a30] text-white flex items-center justify-center">
                 +
               </button>
             </div>
@@ -1191,8 +1266,13 @@
       copyRequisitionBtn.className = "w-full py-3 px-4 rounded-xl font-bold text-sm bg-neon-green text-[#0f2228] hover:brightness-110 cursor-pointer shadow-lg flex items-center justify-center gap-2 transition-all";
     }
 
+    function findItemById(id) {
+      return catalogByCategory.materials.find(i => i.id === id)
+        || catalogByCategory.epi_epc.find(i => i.id === id);
+    }
+
     window.toggleSelectItem = function(id) {
-      const target = items.find(i => i.id === id);
+      const target = findItemById(id);
       if (!target) return;
       target.selected = !target.selected;
       renderItems();
@@ -1200,7 +1280,7 @@
     };
 
     window.updateQty = function(id, delta) {
-      const target = items.find(i => i.id === id);
+      const target = findItemById(id);
       if (!target) return;
       if (target.quantity + delta >= 1) {
         target.quantity += delta;
@@ -1210,7 +1290,7 @@
     };
 
     window.setQty = function(id, val) {
-      const target = items.find(i => i.id === id);
+      const target = findItemById(id);
       if (!target) return;
       const parsed = parseInt(val) || 1;
       target.quantity = Math.max(1, parsed);
@@ -1313,9 +1393,15 @@
     };
 
     function formatRequisitionForClipboard() {
-      const selected = items.filter(i => i.selected);
+      const selected = getCurrentItems().filter(i => i.selected);
       const itemsLines = selected.map(item => `${item.code} QTD ${item.quantity}`).join('\n');
 
+      // Na modalidade EPIs e EPCs, copia apenas código e quantidade
+      if (activeCategory === 'epi_epc') {
+        return itemsLines;
+      }
+
+      // Na modalidade Materiais, mantém Criar NT e Transferir veículo
       if (requestMode === 'transfer') {
         const origText = originVehicle || 'não informado';
         const destText = destinationVehicle || 'não informado';
@@ -1413,7 +1499,7 @@
       });
 
       unselectAllBtn.addEventListener('click', () => {
-        items.forEach(i => i.selected = false);
+        getCurrentItems().forEach(i => i.selected = false);
         renderItems();
         updateSidebar();
         showToast("Seleção limpada!");
@@ -1423,8 +1509,13 @@
         const textToCopy = formatRequisitionForClipboard();
         if (!textToCopy) return;
 
+        const count = getCurrentItems().filter(i => i.selected).length;
+
         const copySuccess = () => {
-          const count = items.filter(i => i.selected).length;
+          if (activeCategory === 'epi_epc') {
+            showToast(`${count} EPI/EPC copiado(s)!`);
+            return;
+          }
           if (requestMode === 'transfer') {
             showToast(`${count} item(ns) copiados para transferência (${originVehicle || '?'} → ${destinationVehicle || '?'})!`);
             return;
