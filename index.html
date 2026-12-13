@@ -108,7 +108,7 @@
       <!-- Sticky Toolbar -->
       <div class="p-4 border-b border-[#1c3c44] bg-[#132a30]/80 backdrop-blur-md flex flex-col gap-3 shrink-0 z-10">
         <!-- Category Switcher: Materiais vs EPIs e EPCs -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="custom-card rounded-xl p-1 inline-flex items-center gap-1">
             <button type="button" id="catMaterialsBtn" onclick="setActiveCategory('materials')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-[#00ff66]/20 text-neon-green border border-neon-green/30">
               <i class="fa-solid fa-boxes-stacked"></i>
@@ -119,6 +119,11 @@
               <span>EPIs e EPCs</span>
             </button>
           </div>
+
+          <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-wide-short text-neon-green"></i>
+            <span>Ordenado por mais pedidos</span>
+          </span>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
@@ -277,6 +282,33 @@
 
   </div>
 
+  <!-- Confirm Deselection Modal (Selected & Quantity > 1) -->
+  <div id="confirmDeselectModal" class="fixed inset-0 bg-[#071114]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="resolveDeselectConfirmation(false)">
+    <div class="custom-card max-w-sm w-full rounded-2xl p-5 shadow-2xl space-y-4 border border-neon-green/30" onclick="event.stopPropagation()">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-sm font-bold text-white">Deseja mesmo retirar sua seleção?</h3>
+          <p id="confirmDeselectItemText" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+          <p class="text-[11px] text-slate-400 mt-1.5">
+            Se escolher <strong class="text-white">Sim</strong>, a seleção será removida e a quantidade voltará para <strong class="text-neon-green">1</strong>. Se escolher <strong class="text-white">Não</strong>, a seleção e a quantidade serão mantidas.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="resolveDeselectConfirmation(false)" class="py-2.5 px-4 rounded-xl text-xs font-bold custom-item-bg hover:bg-[#1f3f47] text-slate-200 border border-[#1c3c44] transition-all">
+          Não
+        </button>
+        <button type="button" onclick="resolveDeselectConfirmation(true)" class="py-2.5 px-4 rounded-xl text-xs font-bold bg-neon-green text-[#0f2228] hover:brightness-110 transition-all">
+          Sim
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Fullscreen Photo Viewer Overlay -->
   <div id="photoViewerModal" class="fixed inset-0 bg-[#071114]/95 backdrop-blur-md z-50 flex flex-col hidden" onclick="closePhotoViewer(false)">
     <div class="h-16 px-4 lg:px-8 border-b border-[#1c3c44] bg-[#132a30] flex items-center justify-between gap-4 shrink-0" onclick="event.stopPropagation()">
@@ -325,7 +357,7 @@
     // =========================================================================
     
     // Cole aqui o link de convite do grupo do WhatsApp de requisições:
-    const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/COLOQUE_O_LINK_DO_GRUPO_AQUI";
+    const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JnHGsJpX6QX88wSCZhfBGf";
 
     // Lista completa de veículos:
     const vehicles = [
@@ -785,24 +817,81 @@
       ["30061258", "TRAVA QUEDAS LEAL"]
     ];
 
+    const USAGE_STORAGE_KEY = 'requisitor_materiais_usage_v1';
+
+    function loadUsageCounts() {
+      try {
+        const raw = localStorage.getItem(USAGE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          materials: parsed.materials && typeof parsed.materials === 'object' ? parsed.materials : {},
+          epi_epc: parsed.epi_epc && typeof parsed.epi_epc === 'object' ? parsed.epi_epc : {}
+        };
+      } catch (e) {
+        return { materials: {}, epi_epc: {} };
+      }
+    }
+
+    function saveUsageCounts(usageData) {
+      try {
+        localStorage.setItem(USAGE_STORAGE_KEY, JSON.stringify(usageData));
+      } catch (e) {
+        // Ignora falhas de armazenamento (ex.: modo restrito)
+      }
+    }
+
+    const usageCounts = loadUsageCounts();
+
     const catalogByCategory = {
       materials: materialsRawData.map(([code, name], index) => ({
         id: `mat_${index}`,
+        category: 'materials',
         displayNumber: index + 1,
         code,
         name,
         quantity: 1,
-        selected: false
+        selected: false,
+        usageCount: Number(usageCounts.materials[code]) || 0
       })),
       epi_epc: epiEpcRawData.map(([code, name], index) => ({
         id: `epi_${index}`,
+        category: 'epi_epc',
         displayNumber: index + 1,
         code,
         name,
         quantity: 1,
-        selected: false
+        selected: false,
+        usageCount: Number(usageCounts.epi_epc[code]) || 0
       }))
     };
+
+    function sortCategoryByUsage(category) {
+      catalogByCategory[category].sort((a, b) => {
+        if (b.usageCount !== a.usageCount) {
+          return b.usageCount - a.usageCount;
+        }
+        return a.displayNumber - b.displayNumber;
+      });
+    }
+
+    function incrementItemUsage(item) {
+      item.usageCount = (Number(item.usageCount) || 0) + 1;
+      usageCounts[item.category][item.code] = item.usageCount;
+      saveUsageCounts(usageCounts);
+    }
+
+    function recordUsedItems(items) {
+      if (!items.length) return;
+      const touchedCategories = new Set();
+      items.forEach(item => {
+        incrementItemUsage(item);
+        touchedCategories.add(item.category);
+      });
+      touchedCategories.forEach(cat => sortCategoryByUsage(cat));
+    }
+
+    sortCategoryByUsage('materials');
+    sortCategoryByUsage('epi_epc');
 
     let activeCategory = 'materials'; // 'materials' ou 'epi_epc'
     let currentViewMode = 'photo-grid';
@@ -811,6 +900,7 @@
     let selectedVehicle = '';
     let originVehicle = '';
     let destinationVehicle = '';
+    let pendingDeselectItemId = null;
     const photoExtensions = ['jpg', 'png', 'jpeg', 'webp'];
 
     // DOM References
@@ -831,6 +921,8 @@
     const sidebarPanel = document.getElementById('sidebarPanel');
     const sidebarTitle = document.getElementById('sidebarTitle');
     const whatsappGroupBtn = document.getElementById('whatsappGroupBtn');
+    const confirmDeselectModal = document.getElementById('confirmDeselectModal');
+    const confirmDeselectItemText = document.getElementById('confirmDeselectItemText');
 
     const catMaterialsBtn = document.getElementById('catMaterialsBtn');
     const catEpiEpcBtn = document.getElementById('catEpiEpcBtn');
@@ -1179,7 +1271,7 @@
                 return `
                   <tr onclick="toggleSelectItem('${item.id}')" class="cursor-pointer hover:bg-[#193339] transition-colors ${isSelected ? 'bg-[#00ff66]/10' : ''}">
                     <td class="p-3 text-center" onclick="event.stopPropagation();">
-                      <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectItem('${item.id}')"
+                      <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="handleTableCheckboxChange(event, '${item.id}')"
                         class="w-4 h-4 rounded border-[#1c3c44] bg-[#0f2228] text-neon-green focus:ring-neon-green cursor-pointer">
                     </td>
                     <td class="p-3 font-mono font-bold text-neon-green">${item.code}</td>
@@ -1271,10 +1363,70 @@
         || catalogByCategory.epi_epc.find(i => i.id === id);
     }
 
+    function openDeselectConfirmation(target) {
+      pendingDeselectItemId = target.id;
+      confirmDeselectItemText.textContent = `${target.code} — ${target.name} (Quantidade atual: ${target.quantity})`;
+      confirmDeselectModal.classList.remove('hidden');
+    }
+
+    window.resolveDeselectConfirmation = function(confirmed) {
+      const targetId = pendingDeselectItemId;
+      pendingDeselectItemId = null;
+      confirmDeselectModal.classList.add('hidden');
+
+      if (!targetId) return;
+      const target = findItemById(targetId);
+      if (!target) return;
+
+      if (confirmed) {
+        target.selected = false;
+        target.quantity = 1;
+        renderItems();
+        updateSidebar();
+      } else {
+        target.selected = true;
+        renderItems();
+        updateSidebar();
+      }
+    };
+
+    function applyQuantityChange(target, nextQty) {
+      const normalizedQty = Math.max(1, parseInt(nextQty, 10) || 1);
+      target.quantity = normalizedQty;
+
+      // Em ambas as listas: > 1 seleciona automaticamente; ao voltar para 1, desmarca
+      target.selected = normalizedQty > 1;
+
+      renderItems();
+      updateSidebar();
+    }
+
+    window.handleTableCheckboxChange = function(event, id) {
+      const target = findItemById(id);
+      if (!target) return;
+      if (target.selected && target.quantity > 1) {
+        event.target.checked = true;
+        openDeselectConfirmation(target);
+        return;
+      }
+      toggleSelectItem(id);
+    };
+
     window.toggleSelectItem = function(id) {
       const target = findItemById(id);
       if (!target) return;
-      target.selected = !target.selected;
+
+      if (target.selected && target.quantity > 1) {
+        openDeselectConfirmation(target);
+        return;
+      }
+
+      const nextSelected = !target.selected;
+      target.selected = nextSelected;
+      if (nextSelected) {
+        incrementItemUsage(target);
+        sortCategoryByUsage(target.category);
+      }
       renderItems();
       updateSidebar();
     };
@@ -1283,19 +1435,14 @@
       const target = findItemById(id);
       if (!target) return;
       if (target.quantity + delta >= 1) {
-        target.quantity += delta;
-        renderItems();
-        updateSidebar();
+        applyQuantityChange(target, target.quantity + delta);
       }
     };
 
     window.setQty = function(id, val) {
       const target = findItemById(id);
       if (!target) return;
-      const parsed = parseInt(val) || 1;
-      target.quantity = Math.max(1, parsed);
-      renderItems();
-      updateSidebar();
+      applyQuantityChange(target, val);
     };
 
     // Mobile Requisition Drawer Navigation (supports mobile back button)
@@ -1392,8 +1539,7 @@
       });
     };
 
-    function formatRequisitionForClipboard() {
-      const selected = getCurrentItems().filter(i => i.selected);
+    function formatRequisitionForClipboard(selected) {
       const itemsLines = selected.map(item => `${item.code} QTD ${item.quantity}`).join('\n');
 
       // Na modalidade EPIs e EPCs, copia apenas código e quantidade
@@ -1432,6 +1578,10 @@
           skipNextPopstate = false;
           return;
         }
+        if (!confirmDeselectModal.classList.contains('hidden')) {
+          resolveDeselectConfirmation(false);
+          return;
+        }
         if (!photoViewerModal.classList.contains('hidden')) {
           closePhotoViewer(true);
           return;
@@ -1443,7 +1593,9 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (!photoViewerModal.classList.contains('hidden')) {
+          if (!confirmDeselectModal.classList.contains('hidden')) {
+            resolveDeselectConfirmation(false);
+          } else if (!photoViewerModal.classList.contains('hidden')) {
             closePhotoViewer(false);
           } else if (!sidebarPanel.classList.contains('translate-x-full')) {
             closeMobileCart(false);
@@ -1506,14 +1658,21 @@
       });
 
       copyRequisitionBtn.addEventListener('click', () => {
-        const textToCopy = formatRequisitionForClipboard();
+        const selected = getCurrentItems().filter(i => i.selected);
+        if (!selected.length) return;
+
+        const textToCopy = formatRequisitionForClipboard(selected);
         if (!textToCopy) return;
 
-        const count = getCurrentItems().filter(i => i.selected).length;
+        const count = selected.length;
 
         const copySuccess = () => {
+          recordUsedItems(selected);
+          renderItems();
+          updateSidebar();
+
           if (activeCategory === 'epi_epc') {
-            showToast(`${count} EPI/EPC copiado(s)!`);
+            showToast(`${count} EPI/EPC copiado(s) e ranking atualizado!`);
             return;
           }
           if (requestMode === 'transfer') {
