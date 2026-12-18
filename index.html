@@ -245,6 +245,12 @@
             <div id="destinationDropdownList" class="hidden mt-1 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-xl divide-y divide-[#1c3c44] max-h-44 overflow-y-auto"></div>
           </div>
         </div>
+
+        <!-- Manage Vehicles Button -->
+        <button type="button" onclick="openVehiclesConfigModal()" class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold bg-[#0f2228] hover:bg-[#193339] text-slate-300 hover:text-neon-green border border-[#1c3c44] hover:border-neon-green/40 flex items-center justify-center gap-2 transition-all">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>Gerenciar veículos (adicionar / excluir)</span>
+        </button>
       </div>
 
       <!-- EPI/EPC Info Bar (Only for EPIs e EPCs) -->
@@ -273,13 +279,116 @@
           <span>COPIAR (CÓDIGO + QTD)</span>
         </button>
 
-        <a id="whatsappGroupBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-[#193339] hover:bg-[#25D366]/20 text-[#25D366] border border-[#25D366]/40 flex items-center justify-center gap-2 transition-all">
-          <i class="fa-brands fa-whatsapp text-base"></i>
-          <span>Ir para o grupo de requisição</span>
-        </a>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="whatsappGroupBtn" onclick="handleWhatsappButtonClick()" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs bg-[#193339] hover:bg-[#25D366]/20 text-[#25D366] border border-[#25D366]/40 flex items-center justify-center gap-2 transition-all">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span id="whatsappGroupBtnLabel">Cadastrar grupo de WhatsApp</span>
+          </button>
+          <button type="button" id="editWhatsappGroupBtn" onclick="openWhatsappConfigModal()" title="Editar link do grupo de WhatsApp" aria-label="Editar link do grupo de WhatsApp" class="hidden py-2.5 px-3 rounded-xl text-xs bg-[#193339] hover:bg-[#1f3f47] text-slate-300 hover:text-neon-green border border-[#1c3c44] transition-all shrink-0">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </div>
       </div>
     </aside>
 
+  </div>
+
+  <!-- Vehicles Management Modal -->
+  <div id="vehiclesConfigModal" class="fixed inset-0 bg-[#071114]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="closeVehiclesConfigModal()">
+    <div class="custom-card max-w-md w-full rounded-2xl p-5 shadow-2xl space-y-4 border border-neon-green/40 max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#00ff66]/15 border border-neon-green/40 text-neon-green flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-truck"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Gerenciar Veículos</h3>
+            <p class="text-xs text-slate-400">As alterações ficam salvas neste dispositivo.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeVehiclesConfigModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <form id="addVehicleForm" class="flex items-center gap-2 shrink-0">
+        <input
+          type="text"
+          id="newVehicleInput"
+          placeholder="Ex.: 1234-5"
+          maxlength="20"
+          required
+          class="flex-1 px-3.5 py-2.5 custom-item-bg border border-[#1c3c44] focus:border-neon-green rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition-all font-mono"
+        />
+        <button type="submit" class="py-2.5 px-4 rounded-xl text-xs font-bold bg-neon-green text-[#0f2228] hover:brightness-110 transition-all shrink-0 flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i>
+          <span>Adicionar</span>
+        </button>
+      </form>
+
+      <div class="flex-1 overflow-y-auto min-h-0 pr-1 space-y-1.5" id="vehiclesManagerList">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1c3c44] shrink-0">
+        <button type="button" onclick="restoreDefaultVehicles()" class="py-2 px-3 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#193339] border border-[#1c3c44] transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Restaurar padrão</span>
+        </button>
+        <button type="button" onclick="closeVehiclesConfigModal()" class="py-2.5 px-4 rounded-xl text-xs font-bold custom-item-bg hover:bg-[#1f3f47] text-slate-200 border border-[#1c3c44] transition-all">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Group Link Registration Modal -->
+  <div id="whatsappConfigModal" class="fixed inset-0 bg-[#071114]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="closeWhatsappConfigModal()">
+    <div class="custom-card max-w-md w-full rounded-2xl p-5 shadow-2xl space-y-4 border border-[#25D366]/40" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#25D366]/15 border border-[#25D366]/40 text-[#25D366] flex items-center justify-center text-lg shrink-0">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Grupo de WhatsApp</h3>
+            <p class="text-xs text-slate-400">O link ficará salvo neste dispositivo.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeWhatsappConfigModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <form id="whatsappConfigForm" class="space-y-3">
+        <div>
+          <label for="whatsappUrlInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Link de convite do grupo
+          </label>
+          <input
+            type="url"
+            id="whatsappUrlInput"
+            placeholder="https://chat.whatsapp.com/..."
+            required
+            class="w-full px-3.5 py-2.5 custom-item-bg border border-[#1c3c44] focus:border-[#25D366] rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition-all"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="clearWhatsappUrlBtn" onclick="clearSavedWhatsappUrl()" class="hidden py-2 px-3 rounded-xl text-xs font-semibold text-red-300 hover:bg-red-500/10 border border-red-500/30 transition-all">
+            Remover link
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeWhatsappConfigModal()" class="py-2.5 px-4 rounded-xl text-xs font-bold custom-item-bg hover:bg-[#1f3f47] text-slate-200 border border-[#1c3c44] transition-all">
+              Cancelar
+            </button>
+            <button type="submit" class="py-2.5 px-4 rounded-xl text-xs font-bold bg-[#25D366] text-[#07190e] hover:brightness-110 transition-all">
+              Salvar grupo
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Confirm Deselection Modal (Selected & Quantity > 1) -->
@@ -356,18 +465,60 @@
     // CONFIGURAÇÕES EDITÁVEIS NO CÓDIGO
     // =========================================================================
     
-    // Cole aqui o link de convite do grupo do WhatsApp de requisições:
-    const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JnHGsJpX6QX88wSCZhfBGf";
+    // Link padrão sugerido caso ainda não haja cadastro salvo no navegador:
+    const DEFAULT_WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JnHGsJpX6QX88wSCZhfBGf";
+    const WHATSAPP_STORAGE_KEY = "requisitor_materiais_whatsapp_url_v1";
+    const VEHICLES_STORAGE_KEY = "requisitor_materiais_vehicles_v1";
 
-    // Lista completa de veículos:
-    const vehicles = [
-      "7350-7",
-      "7776-7",
+    // Lista padrão de veículos (usada na primeira vez ou ao clicar em "Restaurar padrão"):
+    const DEFAULT_VEHICLES = [
+      "9339-5",
+      "6871-5",
+      "1405-7",
       "7770-7",
-      "8955-7",
+      "7776-7",
+      "5492-7",
+      "5877-7",
+      "6744-8",
+      "6685-8",
+      "5923-7",
+      "5792-7",
+      "7765-7",
       "8975-7",
-      "Sem veículo"
+      "8955-7",
+      "9726-7",
+      "7350-7"
     ];
+
+    function loadVehicles() {
+      try {
+        const raw = localStorage.getItem(VEHICLES_STORAGE_KEY);
+        if (!raw) return [...DEFAULT_VEHICLES];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map(v => String(v).trim())
+            .filter(v => v && v.toLowerCase() !== 'sem veículo');
+        }
+      } catch (e) {
+        // Ignora falhas de armazenamento
+      }
+      return [...DEFAULT_VEHICLES];
+    }
+
+    function saveVehicles(list) {
+      try {
+        localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        // Ignora falhas de armazenamento
+      }
+    }
+
+    let customVehicles = loadVehicles();
+
+    function getAllVehiclesForNt() {
+      return [...customVehicles, "Sem veículo"];
+    }
 
     // Lista pré-definida de MATERIAIS:
     const materialsRawData = [
@@ -921,8 +1072,20 @@
     const sidebarPanel = document.getElementById('sidebarPanel');
     const sidebarTitle = document.getElementById('sidebarTitle');
     const whatsappGroupBtn = document.getElementById('whatsappGroupBtn');
+    const whatsappGroupBtnLabel = document.getElementById('whatsappGroupBtnLabel');
+    const editWhatsappGroupBtn = document.getElementById('editWhatsappGroupBtn');
+    const whatsappConfigModal = document.getElementById('whatsappConfigModal');
+    const whatsappConfigForm = document.getElementById('whatsappConfigForm');
+    const whatsappUrlInput = document.getElementById('whatsappUrlInput');
+    const clearWhatsappUrlBtn = document.getElementById('clearWhatsappUrlBtn');
     const confirmDeselectModal = document.getElementById('confirmDeselectModal');
     const confirmDeselectItemText = document.getElementById('confirmDeselectItemText');
+
+    // Vehicles Manager Modal References
+    const vehiclesConfigModal = document.getElementById('vehiclesConfigModal');
+    const addVehicleForm = document.getElementById('addVehicleForm');
+    const newVehicleInput = document.getElementById('newVehicleInput');
+    const vehiclesManagerList = document.getElementById('vehiclesManagerList');
 
     const catMaterialsBtn = document.getElementById('catMaterialsBtn');
     const catEpiEpcBtn = document.getElementById('catEpiEpcBtn');
@@ -962,12 +1125,148 @@
     let isMobileCartState = false;
     let skipNextPopstate = false;
 
+    function getSavedWhatsappUrl() {
+      try {
+        return (localStorage.getItem(WHATSAPP_STORAGE_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setSavedWhatsappUrl(url) {
+      try {
+        if (url) {
+          localStorage.setItem(WHATSAPP_STORAGE_KEY, url);
+        } else {
+          localStorage.removeItem(WHATSAPP_STORAGE_KEY);
+        }
+      } catch (e) {
+        // Ignora falhas de armazenamento
+      }
+      updateWhatsappButtonUI();
+    }
+
+    function updateWhatsappButtonUI() {
+      const savedUrl = getSavedWhatsappUrl();
+      if (savedUrl) {
+        whatsappGroupBtnLabel.textContent = 'Ir para o grupo de requisição';
+        editWhatsappGroupBtn.classList.remove('hidden');
+        clearWhatsappUrlBtn.classList.remove('hidden');
+      } else {
+        whatsappGroupBtnLabel.textContent = 'Cadastrar grupo de WhatsApp';
+        editWhatsappGroupBtn.classList.add('hidden');
+        clearWhatsappUrlBtn.classList.add('hidden');
+      }
+    }
+
+    window.handleWhatsappButtonClick = function() {
+      const savedUrl = getSavedWhatsappUrl();
+      if (!savedUrl) {
+        openWhatsappConfigModal();
+        return;
+      }
+      window.open(savedUrl, '_blank', 'noopener,noreferrer');
+    };
+
+    window.openWhatsappConfigModal = function() {
+      const savedUrl = getSavedWhatsappUrl();
+      whatsappUrlInput.value = savedUrl || DEFAULT_WHATSAPP_GROUP_URL;
+      updateWhatsappButtonUI();
+      whatsappConfigModal.classList.remove('hidden');
+      setTimeout(() => whatsappUrlInput.focus(), 50);
+    };
+
+    window.closeWhatsappConfigModal = function() {
+      whatsappConfigModal.classList.add('hidden');
+    };
+
+    window.clearSavedWhatsappUrl = function() {
+      setSavedWhatsappUrl('');
+      whatsappUrlInput.value = DEFAULT_WHATSAPP_GROUP_URL;
+      showToast('Link do grupo removido.');
+    };
+
+    // Vehicles Management Functions
+    function escapeHtmlAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderVehiclesManagerList() {
+      if (customVehicles.length === 0) {
+        vehiclesManagerList.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-400 border border-dashed border-[#1c3c44] rounded-xl">
+            Nenhum veículo cadastrado. Adicione acima ou restaure a lista padrão.
+          </div>
+        `;
+        return;
+      }
+
+      vehiclesManagerList.innerHTML = customVehicles.map((vehicle, index) => `
+        <div class="custom-item-bg border border-[#1c3c44] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2 text-xs font-mono font-bold text-white">
+            <i class="fa-solid fa-truck-pickup text-neon-green text-[11px]"></i>
+            <span>${escapeHtmlAttr(vehicle)}</span>
+          </span>
+          <button type="button" onclick="removeVehicleAt(${index})" title="Excluir veículo" class="p-1.5 rounded-lg text-red-300 hover:text-red-200 hover:bg-red-500/15 transition-all">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.openVehiclesConfigModal = function() {
+      renderVehiclesManagerList();
+      vehiclesConfigModal.classList.remove('hidden');
+      setTimeout(() => newVehicleInput.focus(), 50);
+    };
+
+    window.closeVehiclesConfigModal = function() {
+      vehiclesConfigModal.classList.add('hidden');
+    };
+
+    window.removeVehicleAt = function(index) {
+      const removed = customVehicles[index];
+      if (!removed) return;
+      customVehicles.splice(index, 1);
+      saveVehicles(customVehicles);
+
+      if (selectedVehicle === removed) {
+        selectedVehicle = '';
+        selectedVehicleLabel.textContent = 'Escolher veículo';
+      }
+      if (originVehicle === removed) {
+        originVehicle = '';
+        selectedOriginLabel.textContent = 'Veículo de origem';
+      }
+      if (destinationVehicle === removed) {
+        destinationVehicle = '';
+        selectedDestinationLabel.textContent = 'Veículo de destino';
+      }
+
+      renderVehiclesManagerList();
+      renderAllVehicleLists();
+      showToast(`Veículo ${removed} removido.`);
+    };
+
+    window.restoreDefaultVehicles = function() {
+      customVehicles = [...DEFAULT_VEHICLES];
+      saveVehicles(customVehicles);
+      renderVehiclesManagerList();
+      renderAllVehicleLists();
+      showToast('Lista padrão de veículos restaurada!');
+    };
+
     function getCurrentItems() {
       return catalogByCategory[activeCategory];
     }
 
     function init() {
-      whatsappGroupBtn.href = WHATSAPP_GROUP_URL;
+      updateWhatsappButtonUI();
       renderAllVehicleLists();
       updateCategoryUI();
       renderItems();
@@ -1000,18 +1299,23 @@
     };
 
     function buildVehicleOptionsHtml(currentSelection, onSelectFnName, allowNoVehicle = true) {
-      const listToRender = allowNoVehicle 
-        ? vehicles 
-        : vehicles.filter(v => v.toLowerCase() !== 'sem veículo');
+      const listToRender = allowNoVehicle
+        ? getAllVehiclesForNt()
+        : [...customVehicles];
+
+      if (listToRender.length === 0) {
+        return `<div class="px-3.5 py-3 text-center text-xs text-slate-400">Nenhum veículo cadastrado</div>`;
+      }
 
       return listToRender.map(vehicle => {
         const isCurrent = currentSelection === vehicle;
         const isNoVehicle = vehicle.toLowerCase() === 'sem veículo';
+        const safeVehicle = escapeHtmlAttr(vehicle);
         return `
-          <button type="button" onclick="${onSelectFnName}('${vehicle}')" class="w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between transition-colors ${isCurrent ? 'bg-[#00ff66]/15 text-neon-green font-bold' : 'text-slate-200 hover:bg-[#132a30]'}">
+          <button type="button" onclick="${onSelectFnName}('${safeVehicle}')" class="w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between transition-colors ${isCurrent ? 'bg-[#00ff66]/15 text-neon-green font-bold' : 'text-slate-200 hover:bg-[#132a30]'}">
             <span class="flex items-center gap-2">
               <i class="fa-solid ${isNoVehicle ? 'fa-ban text-slate-400' : 'fa-truck-pickup text-neon-green'} text-[11px]"></i>
-              <span>${vehicle}</span>
+              <span>${safeVehicle}</span>
             </span>
             ${isCurrent ? '<i class="fa-solid fa-check text-neon-green text-[11px]"></i>' : ''}
           </button>
@@ -1573,9 +1877,47 @@
     }
 
     function setupEventListeners() {
+      addVehicleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = newVehicleInput.value.trim();
+        if (!value) return;
+        if (value.toLowerCase() === 'sem veículo') {
+          showToast('Use a opção padrão "Sem veículo" no modo Criar NT.');
+          return;
+        }
+        const exists = customVehicles.some(v => v.toLowerCase() === value.toLowerCase());
+        if (exists) {
+          showToast(`O veículo ${value} já está na lista.`);
+          return;
+        }
+        customVehicles.push(value);
+        saveVehicles(customVehicles);
+        newVehicleInput.value = '';
+        renderVehiclesManagerList();
+        renderAllVehicleLists();
+        showToast(`Veículo ${value} adicionado e salvo!`);
+      });
+
+      whatsappConfigForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = whatsappUrlInput.value.trim();
+        if (!url) return;
+        setSavedWhatsappUrl(url);
+        closeWhatsappConfigModal();
+        showToast('Grupo de WhatsApp salvo com sucesso!');
+      });
+
       window.addEventListener('popstate', () => {
         if (skipNextPopstate) {
           skipNextPopstate = false;
+          return;
+        }
+        if (!vehiclesConfigModal.classList.contains('hidden')) {
+          closeVehiclesConfigModal();
+          return;
+        }
+        if (!whatsappConfigModal.classList.contains('hidden')) {
+          closeWhatsappConfigModal();
           return;
         }
         if (!confirmDeselectModal.classList.contains('hidden')) {
@@ -1593,7 +1935,11 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (!confirmDeselectModal.classList.contains('hidden')) {
+          if (!vehiclesConfigModal.classList.contains('hidden')) {
+            closeVehiclesConfigModal();
+          } else if (!whatsappConfigModal.classList.contains('hidden')) {
+            closeWhatsappConfigModal();
+          } else if (!confirmDeselectModal.classList.contains('hidden')) {
             resolveDeselectConfirmation(false);
           } else if (!photoViewerModal.classList.contains('hidden')) {
             closePhotoViewer(false);
