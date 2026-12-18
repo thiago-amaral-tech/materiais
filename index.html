@@ -107,9 +107,9 @@
       
       <!-- Sticky Toolbar -->
       <div class="p-4 border-b border-[#1c3c44] bg-[#132a30]/80 backdrop-blur-md flex flex-col gap-3 shrink-0 z-10">
-        <!-- Category Switcher: Materiais vs EPIs e EPCs -->
+        <!-- Category Switcher: Materiais vs EPIs e EPCs vs Estruturas -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="custom-card rounded-xl p-1 inline-flex items-center gap-1">
+          <div class="custom-card rounded-xl p-1 inline-flex items-center gap-1 flex-wrap">
             <button type="button" id="catMaterialsBtn" onclick="setActiveCategory('materials')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-[#00ff66]/20 text-neon-green border border-neon-green/30">
               <i class="fa-solid fa-boxes-stacked"></i>
               <span>Materiais</span>
@@ -118,15 +118,36 @@
               <i class="fa-solid fa-helmet-safety"></i>
               <span>EPIs e EPCs</span>
             </button>
+            <button type="button" id="catStructuresBtn" onclick="setActiveCategory('structures')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-300 hover:text-white border border-transparent">
+              <svg viewBox="0 0 28 24" class="w-4 h-4 shrink-0" fill="currentColor" aria-hidden="true">
+                <rect x="3" y="3" width="3.2" height="19" rx="0.8" />
+                <rect x="1.8" y="15.2" width="5.6" height="1.8" rx="0.5" />
+                <rect x="1.8" y="7.2" width="24.2" height="2.4" rx="0.6" />
+                <polygon points="5.8,14.8 18.8,8.8 19.6,10.3 6.2,16.5" />
+                <rect x="11.4" y="3.2" width="1.4" height="4.2" rx="0.4" />
+                <rect x="10.2" y="3.8" width="3.8" height="0.8" rx="0.4" />
+                <rect x="10.2" y="5.0" width="3.8" height="0.8" rx="0.4" />
+                <rect x="10.2" y="6.2" width="3.8" height="0.8" rx="0.4" />
+                <rect x="16.9" y="3.2" width="1.4" height="4.2" rx="0.4" />
+                <rect x="15.7" y="3.8" width="3.8" height="0.8" rx="0.4" />
+                <rect x="15.7" y="5.0" width="3.8" height="0.8" rx="0.4" />
+                <rect x="15.7" y="6.2" width="3.8" height="0.8" rx="0.4" />
+                <rect x="22.4" y="3.2" width="1.4" height="4.2" rx="0.4" />
+                <rect x="21.2" y="3.8" width="3.8" height="0.8" rx="0.4" />
+                <rect x="21.2" y="5.0" width="3.8" height="0.8" rx="0.4" />
+                <rect x="21.2" y="6.2" width="3.8" height="0.8" rx="0.4" />
+              </svg>
+              <span>Estruturas</span>
+            </button>
           </div>
 
-          <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+          <span id="sortIndicatorText" class="text-[11px] text-slate-400 flex items-center gap-1.5">
             <i class="fa-solid fa-arrow-up-wide-short text-neon-green"></i>
             <span>Ordenado por mais pedidos</span>
           </span>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div id="searchAndViewBar" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <!-- Search Input -->
           <div class="relative flex-1 max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -140,7 +161,7 @@
           <!-- Toolbar Actions -->
           <div class="flex items-center justify-between sm:justify-end gap-2">
             <!-- View Toggle -->
-            <div class="custom-card rounded-lg p-1 flex items-center gap-1">
+            <div id="viewToggleGroup" class="custom-card rounded-lg p-1 flex items-center gap-1">
               <button id="viewPhotoGridBtn" class="px-3 py-1.5 rounded text-xs font-medium transition-all bg-[#00ff66]/20 text-neon-green border border-neon-green/30 flex items-center gap-1.5">
                 <i class="fa-solid fa-images"></i>
                 <span class="hidden md:inline">Fotos</span>
@@ -161,12 +182,53 @@
             </button>
           </div>
         </div>
+
+        <!-- Barra de Veículo / Criar NT + WhatsApp na aba Estruturas -->
+        <div id="structuresVehicleBar" class="hidden flex-col gap-2.5 pt-2 border-t border-[#1c3c44]/80">
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-neon-green shrink-0">
+              <i class="fa-solid fa-file-circle-plus"></i>
+              <span>Criar NT (Veículo):</span>
+            </div>
+
+            <div class="flex flex-1 gap-2 items-center max-w-md">
+              <div class="relative flex-1">
+                <button type="button" id="structVehicleDropdownBtn" class="w-full py-2 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-lg text-xs font-semibold text-white flex items-center justify-between transition-all">
+                  <span class="flex items-center gap-2 truncate">
+                    <i class="fa-solid fa-truck text-neon-green"></i>
+                    <span id="structSelectedVehicleLabel">Escolher veículo</span>
+                  </span>
+                  <i id="structVehicleDropdownChevron" class="fa-solid fa-chevron-down text-slate-400 text-[10px] transition-transform ml-2"></i>
+                </button>
+                <div id="structVehicleDropdownList" class="hidden absolute left-0 right-0 mt-1.5 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-2xl divide-y divide-[#1c3c44] max-h-56 overflow-y-auto z-40">
+                  <!-- Populated dynamically via JS -->
+                </div>
+              </div>
+
+              <button type="button" onclick="openVehiclesConfigModal()" class="py-2 px-3 rounded-lg text-xs font-semibold bg-[#0f2228] hover:bg-[#193339] text-slate-300 hover:text-neon-green border border-[#1c3c44] hover:border-neon-green/40 flex items-center gap-1.5 transition-all shrink-0" title="Gerenciar veículos">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span class="hidden sm:inline">Veículos</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mesmo esquema de WhatsApp da outra página, logo abaixo da parte da NT -->
+          <div class="flex items-center gap-1.5 max-w-md">
+            <button type="button" id="structWhatsappGroupBtn" onclick="handleWhatsappButtonClick()" class="flex-1 py-2 px-3.5 rounded-xl font-bold text-xs bg-[#193339] hover:bg-[#25D366]/20 text-[#25D366] border border-[#25D366]/40 flex items-center justify-center gap-2 transition-all">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span id="structWhatsappGroupBtnLabel">Cadastrar grupo de WhatsApp</span>
+            </button>
+            <button type="button" id="structEditWhatsappGroupBtn" onclick="openWhatsappConfigModal()" title="Editar link do grupo de WhatsApp" aria-label="Editar link do grupo de WhatsApp" class="hidden py-2 px-3 rounded-xl text-xs bg-[#193339] hover:bg-[#1f3f47] text-slate-300 hover:text-neon-green border border-[#1c3c44] transition-all shrink-0">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- SCROLLABLE LIST CONTAINER -->
       <div class="flex-1 overflow-y-auto p-4 lg:p-6 min-h-0" id="itemsContainerWrapper">
         <div id="itemsContainer">
-          <!-- Dynamically populated materials -->
+          <!-- Dynamically populated items or structures -->
         </div>
       </div>
     </main>
@@ -190,10 +252,9 @@
         </div>
       </div>
 
-      <!-- Operation Mode & Vehicle Selector Section (Only for Materiais) -->
+      <!-- Operation Mode & Vehicle Selector Section -->
       <div id="materialsControlsSection" class="p-3 border-b border-[#1c3c44] bg-[#132a30] shrink-0 space-y-2.5">
-        <!-- Mode Toggle: Criar NT vs Transferir veículo -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f2228] border border-[#1c3c44] rounded-xl">
+        <div id="modeToggleGrid" class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f2228] border border-[#1c3c44] rounded-xl">
           <button type="button" id="modeNtBtn" onclick="setRequestMode('nt')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-[#00ff66]/20 text-neon-green border border-neon-green/30">
             <i class="fa-solid fa-file-circle-plus"></i>
             <span>Criar NT</span>
@@ -204,7 +265,6 @@
           </button>
         </div>
 
-        <!-- Mode: Criar NT -> Single Vehicle Selector (includes Sem veículo) -->
         <div id="singleVehicleSection" class="relative">
           <button type="button" id="vehicleDropdownBtn" class="w-full py-2.5 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
             <span class="flex items-center gap-2">
@@ -219,9 +279,7 @@
           </div>
         </div>
 
-        <!-- Mode: Transferir -> Origin & Destination Vehicle Selectors (excludes Sem veículo) -->
         <div id="transferVehiclesSection" class="hidden space-y-2">
-          <!-- Origin Vehicle -->
           <div class="relative">
             <button type="button" id="originDropdownBtn" class="w-full py-2.5 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
               <span class="flex items-center gap-2">
@@ -233,7 +291,6 @@
             <div id="originDropdownList" class="hidden mt-1 custom-item-bg border border-[#1c3c44] rounded-xl overflow-hidden shadow-xl divide-y divide-[#1c3c44] max-h-44 overflow-y-auto"></div>
           </div>
 
-          <!-- Destination Vehicle -->
           <div class="relative">
             <button type="button" id="destinationDropdownBtn" class="w-full py-2.5 px-3 custom-item-bg border border-[#1c3c44] hover:border-neon-green/50 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
               <span class="flex items-center gap-2">
@@ -246,14 +303,13 @@
           </div>
         </div>
 
-        <!-- Manage Vehicles Button -->
         <button type="button" onclick="openVehiclesConfigModal()" class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold bg-[#0f2228] hover:bg-[#193339] text-slate-300 hover:text-neon-green border border-[#1c3c44] hover:border-neon-green/40 flex items-center justify-center gap-2 transition-all">
           <i class="fa-solid fa-pen-to-square"></i>
           <span>Gerenciar veículos (adicionar / excluir)</span>
         </button>
       </div>
 
-      <!-- EPI/EPC Info Bar (Only for EPIs e EPCs) -->
+      <!-- EPI/EPC Info Bar -->
       <div id="epiEpcInfoSection" class="hidden p-3 border-b border-[#1c3c44] bg-[#132a30] shrink-0">
         <div class="custom-item-bg border border-[#1c3c44] rounded-xl px-3 py-2 text-xs text-slate-300 flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-neon-green"></i>
@@ -267,8 +323,8 @@
           <div class="w-16 h-16 rounded-full custom-item-bg border border-[#1c3c44] flex items-center justify-center text-2xl mb-3 text-slate-500">
             <i class="fa-solid fa-box-open"></i>
           </div>
-          <p class="text-sm font-medium text-slate-200 mb-1">Nenhum item selecionado</p>
-          <p class="text-xs text-slate-400">Clique nos itens para adicionar à requisição.</p>
+          <p id="emptyCartTitle" class="text-sm font-medium text-slate-200 mb-1">Nenhum item selecionado</p>
+          <p id="emptyCartSubtitle" class="text-xs text-slate-400">Clique nos itens para adicionar à requisição.</p>
         </div>
       </div>
 
@@ -291,6 +347,63 @@
       </div>
     </aside>
 
+  </div>
+
+  <!-- Structure Materials Editor Modal -->
+  <div id="structureEditorModal" class="fixed inset-0 bg-[#071114]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="closeStructureEditorModal()">
+    <div class="custom-card max-w-lg w-full rounded-2xl p-5 shadow-2xl space-y-4 border border-neon-green/40 max-h-[88vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="editorStructureCode" class="font-mono text-xs font-bold text-neon-green bg-[#193339] border border-neon-green/30 px-2.5 py-0.5 rounded"></span>
+            <h3 class="text-sm font-bold text-white">Editar Materiais da Estrutura</h3>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Nome exibido na lista para conferência; ao copiar, vai apenas <strong class="text-white">código e quantidade</strong>.</p>
+        </div>
+        <button type="button" onclick="closeStructureEditorModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <input
+          type="text"
+          id="addStructMatCodeInput"
+          placeholder="Código (ex.: 30054579)"
+          class="flex-1 px-3 py-2 custom-item-bg border border-[#1c3c44] focus:border-neon-green rounded-xl text-xs font-mono text-white placeholder-slate-500 outline-none"
+        />
+        <input
+          type="number"
+          id="addStructMatQtyInput"
+          min="1"
+          value="1"
+          class="w-16 px-2 py-2 custom-item-bg border border-[#1c3c44] focus:border-neon-green rounded-xl text-xs font-mono font-bold text-neon-green text-center outline-none"
+        />
+        <button type="button" onclick="addMaterialToEditingStructure()" class="py-2 px-3 rounded-xl text-xs font-bold bg-[#193339] hover:bg-[#00ff66]/20 text-neon-green border border-neon-green/30 transition-all shrink-0 flex items-center gap-1">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add</span>
+        </button>
+      </div>
+
+      <div id="structureEditorList" class="flex-1 overflow-y-auto min-h-0 pr-1 space-y-2"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#1c3c44] shrink-0">
+        <button type="button" onclick="resetEditingStructureToDefault()" class="py-2 px-3 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#193339] border border-[#1c3c44] transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Restaurar padrão</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="saveAndCopyEditingStructure()" class="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-neon-green text-[#0f2228] hover:brightness-110 transition-all flex items-center gap-1.5">
+            <i class="fa-solid fa-copy"></i>
+            <span>Salvar e Copiar</span>
+          </button>
+          <button type="button" onclick="saveEditingStructureChanges()" class="py-2.5 px-3.5 rounded-xl text-xs font-bold custom-item-bg hover:bg-[#1f3f47] text-white border border-neon-green/40 transition-all">
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Vehicles Management Modal -->
@@ -326,9 +439,7 @@
         </button>
       </form>
 
-      <div class="flex-1 overflow-y-auto min-h-0 pr-1 space-y-1.5" id="vehiclesManagerList">
-        <!-- Populated dynamically via JS -->
-      </div>
+      <div class="flex-1 overflow-y-auto min-h-0 pr-1 space-y-1.5" id="vehiclesManagerList"></div>
 
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1c3c44] shrink-0">
         <button type="button" onclick="restoreDefaultVehicles()" class="py-2 px-3 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#193339] border border-[#1c3c44] transition-all flex items-center gap-1.5">
@@ -391,7 +502,7 @@
     </div>
   </div>
 
-  <!-- Confirm Deselection Modal (Selected & Quantity > 1) -->
+  <!-- Confirm Deselection Modal -->
   <div id="confirmDeselectModal" class="fixed inset-0 bg-[#071114]/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" onclick="resolveDeselectConfirmation(false)">
     <div class="custom-card max-w-sm w-full rounded-2xl p-5 shadow-2xl space-y-4 border border-neon-green/30" onclick="event.stopPropagation()">
       <div class="flex items-start gap-3">
@@ -441,7 +552,7 @@
         </div>
         <h3 class="text-sm font-bold text-white">Foto não encontrada</h3>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Adicione uma imagem na mesma pasta do <span class="font-mono text-neon-green">index.html</span> com o nome do código do material:
+          Adicione uma imagem na mesma pasta do <span class="font-mono text-neon-green">index.html</span> com o nome do código:
         </p>
         <p id="viewerExpectedFile" class="font-mono text-xs font-bold text-neon-green bg-[#0f2228] border border-[#1c3c44] rounded-lg py-2 px-3"></p>
       </div>
@@ -461,33 +572,15 @@
 
   <!-- Application Logic -->
   <script>
-    // =========================================================================
-    // CONFIGURAÇÕES EDITÁVEIS NO CÓDIGO
-    // =========================================================================
-    
-    // Link padrão sugerido caso ainda não haja cadastro salvo no navegador:
     const DEFAULT_WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JnHGsJpX6QX88wSCZhfBGf";
     const WHATSAPP_STORAGE_KEY = "requisitor_materiais_whatsapp_url_v1";
     const VEHICLES_STORAGE_KEY = "requisitor_materiais_vehicles_v1";
+    const STRUCTURES_CUSTOM_KEY = "requisitor_materiais_structures_v1";
 
-    // Lista padrão de veículos (usada na primeira vez ou ao clicar em "Restaurar padrão"):
     const DEFAULT_VEHICLES = [
-      "9339-5",
-      "6871-5",
-      "1405-7",
-      "7770-7",
-      "7776-7",
-      "5492-7",
-      "5877-7",
-      "6744-8",
-      "6685-8",
-      "5923-7",
-      "5792-7",
-      "7765-7",
-      "8975-7",
-      "8955-7",
-      "9726-7",
-      "7350-7"
+      "9339-5", "6871-5", "1405-7", "7770-7", "7776-7", "5492-7",
+      "5877-7", "6744-8", "6685-8", "5923-7", "5792-7", "7765-7",
+      "8975-7", "8955-7", "9726-7", "7350-7"
     ];
 
     function loadVehicles() {
@@ -500,18 +593,14 @@
             .map(v => String(v).trim())
             .filter(v => v && v.toLowerCase() !== 'sem veículo');
         }
-      } catch (e) {
-        // Ignora falhas de armazenamento
-      }
+      } catch (e) {}
       return [...DEFAULT_VEHICLES];
     }
 
     function saveVehicles(list) {
       try {
         localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(list));
-      } catch (e) {
-        // Ignora falhas de armazenamento
-      }
+      } catch (e) {}
     }
 
     let customVehicles = loadVehicles();
@@ -520,7 +609,6 @@
       return [...customVehicles, "Sem veículo"];
     }
 
-    // Lista pré-definida de MATERIAIS:
     const materialsRawData = [
       ["30050021", "ABRACADEIRA FLEX PT 390MM 7,8MM 100MM"],
       ["30050022", "ABRACADEIRA FLEX PT 950MM 8,8MM 250MM"],
@@ -801,7 +889,6 @@
       ["10057217", "TRAFO DIST 3F 15KV 220/127V 45KVA MV"]
     ];
 
-    // Lista pré-definida de EPIs e EPCs:
     const epiEpcRawData = [
       ["30051093", "ABRACADEIRA ID GUARD TEC EL VELC VD"],
       ["30050361", "APITO TP C/CORDAO GUARD"],
@@ -968,6 +1055,93 @@
       ["30061258", "TRAVA QUEDAS LEAL"]
     ];
 
+    const materialNameByCode = new Map();
+    [...materialsRawData, ...epiEpcRawData].forEach(([code, name]) => {
+      if (!materialNameByCode.has(code)) {
+        materialNameByCode.set(code, name);
+      }
+    });
+
+    function resolveMaterialName(code) {
+      return materialNameByCode.get(String(code).trim()) || `MATERIAL CÓDIGO ${String(code).trim()}`;
+    }
+
+    const DEFAULT_STRUCTURES = {
+      B1: [
+        [2, "30054579"], [3, "30058799"], [3, "30056458"], [1, "30057526"],
+        [1, "30060011"], [2, "30050463"], [1, "30058120"], [1, "30058226"], [1, "30058116"]
+      ],
+      B2: [
+        [2, "30054579"], [6, "30059799"], [6, "30056458"], [2, "30057526"],
+        [2, "30060011"], [16, "30050463"], [2, "30058120"], [2, "30058226"], [2, "30058116"]
+      ],
+      B3: [
+        [2, "30054579"], [3, "30056455"], [3, "30057505"], [3, "30059052"],
+        [2, "30057526"], [2, "30060011"], [16, "30050463"], [2, "30058120"], [2, "30058226"], [2, "30058116"]
+      ],
+      B4: [
+        [2, "30054579"], [3, "30056458"], [6, "30059799"], [6, "30056455"],
+        [6, "30057505"], [6, "30059052"], [2, "30057526"], [2, "30060011"],
+        [16, "30050463"], [2, "30058120"], [2, "30058226"], [2, "30058116"]
+      ],
+      M1: [
+        [1, "30054579"], [3, "30059799"], [3, "30056458"], [1, "30057525"],
+        [1, "30060011"], [2, "30050463"], [1, "30058120"], [1, "30058226"], [1, "30058116"]
+      ],
+      M2: [
+        [2, "30054579"], [6, "30059799"], [6, "30056458"], [2, "30057526"],
+        [2, "30060011"], [16, "30050463"], [2, "30058120"], [2, "30058226"], [2, "30058116"]
+      ],
+      M3: [
+        [2, "30054579"], [3, "30056455"], [3, "30057505"], [3, "30059052"],
+        [2, "30057525"], [2, "30060011"], [16, "30050463"], [2, "30058120"], [2, "30058226"], [2, "30058116"]
+      ],
+      M4: [
+        [2, "30054579"], [3, "30056458"], [3, "30059799"], [6, "30056455"],
+        [6, "30057505"], [6, "30059052"], [2, "30057526"], [2, "30060011"],
+        [16, "30050463"], [2, "30058120"], [2, "30058226"], [2, "30058116"]
+      ]
+    };
+
+    function loadStructuresMap() {
+      const base = {};
+      Object.keys(DEFAULT_STRUCTURES).forEach(code => {
+        base[code] = DEFAULT_STRUCTURES[code].map(([qty, matCode]) => ({
+          code: String(matCode).trim(),
+          quantity: Math.max(1, parseInt(qty, 10) || 1)
+        }));
+      });
+
+      try {
+        const raw = localStorage.getItem(STRUCTURES_CUSTOM_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(code => {
+            if (Array.isArray(parsed[code])) {
+              base[code] = parsed[code]
+                .map(entry => ({
+                  code: String(entry.code || '').trim(),
+                  quantity: Math.max(1, parseInt(entry.quantity, 10) || 1)
+                }))
+                .filter(entry => entry.code);
+            }
+          });
+        }
+      } catch (e) {}
+
+      return base;
+    }
+
+    function saveStructuresMap() {
+      try {
+        localStorage.setItem(STRUCTURES_CUSTOM_KEY, JSON.stringify(structuresMaterialsMap));
+      } catch (e) {}
+    }
+
+    let structuresMaterialsMap = loadStructuresMap();
+    const expandedStructures = new Set(); // Lista oculta por padrão para ampliar a imagem
+
     const USAGE_STORAGE_KEY = 'requisitor_materiais_usage_v1';
 
     function loadUsageCounts() {
@@ -976,19 +1150,18 @@
         const parsed = raw ? JSON.parse(raw) : {};
         return {
           materials: parsed.materials && typeof parsed.materials === 'object' ? parsed.materials : {},
-          epi_epc: parsed.epi_epc && typeof parsed.epi_epc === 'object' ? parsed.epi_epc : {}
+          epi_epc: parsed.epi_epc && typeof parsed.epi_epc === 'object' ? parsed.epi_epc : {},
+          structures: parsed.structures && typeof parsed.structures === 'object' ? parsed.structures : {}
         };
       } catch (e) {
-        return { materials: {}, epi_epc: {} };
+        return { materials: {}, epi_epc: {}, structures: {} };
       }
     }
 
     function saveUsageCounts(usageData) {
       try {
         localStorage.setItem(USAGE_STORAGE_KEY, JSON.stringify(usageData));
-      } catch (e) {
-        // Ignora falhas de armazenamento (ex.: modo restrito)
-      }
+      } catch (e) {}
     }
 
     const usageCounts = loadUsageCounts();
@@ -1013,6 +1186,16 @@
         quantity: 1,
         selected: false,
         usageCount: Number(usageCounts.epi_epc[code]) || 0
+      })),
+      structures: Object.keys(DEFAULT_STRUCTURES).map((code, index) => ({
+        id: `est_${index}`,
+        category: 'structures',
+        displayNumber: index + 1,
+        code,
+        name: `ESTRUTURA ${code}`,
+        quantity: 1,
+        selected: false,
+        usageCount: Number(usageCounts.structures[code]) || 0
       }))
     };
 
@@ -1043,15 +1226,18 @@
 
     sortCategoryByUsage('materials');
     sortCategoryByUsage('epi_epc');
+    sortCategoryByUsage('structures');
 
-    let activeCategory = 'materials'; // 'materials' ou 'epi_epc'
+    let activeCategory = 'materials';
     let currentViewMode = 'photo-grid';
     let searchQuery = '';
-    let requestMode = 'nt'; // 'nt' ou 'transfer'
+    let requestMode = 'nt';
     let selectedVehicle = '';
     let originVehicle = '';
     let destinationVehicle = '';
     let pendingDeselectItemId = null;
+    let editingStructureCode = null;
+    let editingStructureDraft = [];
     const photoExtensions = ['jpg', 'png', 'jpeg', 'webp'];
 
     // DOM References
@@ -1062,11 +1248,15 @@
     const viewGridBtn = document.getElementById('viewGridBtn');
     const viewTableBtn = document.getElementById('viewTableBtn');
     const viewPhotoGridBtn = document.getElementById('viewPhotoGridBtn');
+    const viewToggleGroup = document.getElementById('viewToggleGroup');
+    const unselectAllBtn = document.getElementById('unselectAllBtn');
+    const sortIndicatorText = document.getElementById('sortIndicatorText');
     const selectedItemsList = document.getElementById('selectedItemsList');
     const emptyCartState = document.getElementById('emptyCartState');
+    const emptyCartTitle = document.getElementById('emptyCartTitle');
+    const emptyCartSubtitle = document.getElementById('emptyCartSubtitle');
     const selectedBadgeCount = document.getElementById('selectedBadgeCount');
     const copyRequisitionBtn = document.getElementById('copyRequisitionBtn');
-    const unselectAllBtn = document.getElementById('unselectAllBtn');
     const statTotalItems = document.getElementById('statTotalItems');
     const statSelected = document.getElementById('statSelected');
     const sidebarPanel = document.getElementById('sidebarPanel');
@@ -1074,12 +1264,28 @@
     const whatsappGroupBtn = document.getElementById('whatsappGroupBtn');
     const whatsappGroupBtnLabel = document.getElementById('whatsappGroupBtnLabel');
     const editWhatsappGroupBtn = document.getElementById('editWhatsappGroupBtn');
+    const structWhatsappGroupBtnLabel = document.getElementById('structWhatsappGroupBtnLabel');
+    const structEditWhatsappGroupBtn = document.getElementById('structEditWhatsappGroupBtn');
     const whatsappConfigModal = document.getElementById('whatsappConfigModal');
     const whatsappConfigForm = document.getElementById('whatsappConfigForm');
     const whatsappUrlInput = document.getElementById('whatsappUrlInput');
     const clearWhatsappUrlBtn = document.getElementById('clearWhatsappUrlBtn');
     const confirmDeselectModal = document.getElementById('confirmDeselectModal');
     const confirmDeselectItemText = document.getElementById('confirmDeselectItemText');
+
+    // Structures top Vehicle bar references
+    const structuresVehicleBar = document.getElementById('structuresVehicleBar');
+    const structVehicleDropdownBtn = document.getElementById('structVehicleDropdownBtn');
+    const structVehicleDropdownList = document.getElementById('structVehicleDropdownList');
+    const structVehicleDropdownChevron = document.getElementById('structVehicleDropdownChevron');
+    const structSelectedVehicleLabel = document.getElementById('structSelectedVehicleLabel');
+
+    // Structure Editor Modal References
+    const structureEditorModal = document.getElementById('structureEditorModal');
+    const editorStructureCode = document.getElementById('editorStructureCode');
+    const structureEditorList = document.getElementById('structureEditorList');
+    const addStructMatCodeInput = document.getElementById('addStructMatCodeInput');
+    const addStructMatQtyInput = document.getElementById('addStructMatQtyInput');
 
     // Vehicles Manager Modal References
     const vehiclesConfigModal = document.getElementById('vehiclesConfigModal');
@@ -1089,7 +1295,9 @@
 
     const catMaterialsBtn = document.getElementById('catMaterialsBtn');
     const catEpiEpcBtn = document.getElementById('catEpiEpcBtn');
+    const catStructuresBtn = document.getElementById('catStructuresBtn');
     const materialsControlsSection = document.getElementById('materialsControlsSection');
+    const modeToggleGrid = document.getElementById('modeToggleGrid');
     const epiEpcInfoSection = document.getElementById('epiEpcInfoSection');
 
     // Mode & Vehicle Dropdown References
@@ -1140,9 +1348,7 @@
         } else {
           localStorage.removeItem(WHATSAPP_STORAGE_KEY);
         }
-      } catch (e) {
-        // Ignora falhas de armazenamento
-      }
+      } catch (e) {}
       updateWhatsappButtonUI();
     }
 
@@ -1151,10 +1357,14 @@
       if (savedUrl) {
         whatsappGroupBtnLabel.textContent = 'Ir para o grupo de requisição';
         editWhatsappGroupBtn.classList.remove('hidden');
+        structWhatsappGroupBtnLabel.textContent = 'Ir para o grupo de requisição';
+        structEditWhatsappGroupBtn.classList.remove('hidden');
         clearWhatsappUrlBtn.classList.remove('hidden');
       } else {
         whatsappGroupBtnLabel.textContent = 'Cadastrar grupo de WhatsApp';
         editWhatsappGroupBtn.classList.add('hidden');
+        structWhatsappGroupBtnLabel.textContent = 'Cadastrar grupo de WhatsApp';
+        structEditWhatsappGroupBtn.classList.add('hidden');
         clearWhatsappUrlBtn.classList.add('hidden');
       }
     }
@@ -1186,7 +1396,15 @@
       showToast('Link do grupo removido.');
     };
 
-    // Vehicles Management Functions
+    window.toggleStructureMaterialsList = function(structCode) {
+      if (expandedStructures.has(structCode)) {
+        expandedStructures.delete(structCode);
+      } else {
+        expandedStructures.add(structCode);
+      }
+      renderItems();
+    };
+
     function escapeHtmlAttr(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -1238,6 +1456,7 @@
       if (selectedVehicle === removed) {
         selectedVehicle = '';
         selectedVehicleLabel.textContent = 'Escolher veículo';
+        structSelectedVehicleLabel.textContent = 'Escolher veículo';
       }
       if (originVehicle === removed) {
         originVehicle = '';
@@ -1261,6 +1480,205 @@
       showToast('Lista padrão de veículos restaurada!');
     };
 
+    function formatStructureLines(entries) {
+      return entries
+        .map(entry => `${String(entry.code).trim()} QTD ${Math.max(1, parseInt(entry.quantity, 10) || 1)}`)
+        .join('\n');
+    }
+
+    function formatStructureForClipboard(structCode, entries) {
+      const lines = formatStructureLines(entries);
+      if (!lines) return '';
+      if (selectedVehicle && selectedVehicle !== 'Sem veículo') {
+        return `Por favor, criar NT dos materiais da estrutura ${structCode} para o veículo ${selectedVehicle}:\n\n${lines}`;
+      }
+      return lines;
+    }
+
+    function copyTextToClipboard(text, onSuccess) {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onSuccess);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        onSuccess();
+      }
+    }
+
+    window.copyStructureMaterials = function(structCode) {
+      const entries = structuresMaterialsMap[structCode] || [];
+      const text = formatStructureForClipboard(structCode, entries);
+      if (!text) {
+        showToast(`Estrutura ${structCode} sem materiais.`);
+        return;
+      }
+
+      copyTextToClipboard(text, () => {
+        const structItem = catalogByCategory.structures.find(s => s.code === structCode);
+        if (structItem) {
+          incrementItemUsage(structItem);
+          sortCategoryByUsage('structures');
+          renderItems();
+        }
+        const vehicleInfo = (selectedVehicle && selectedVehicle !== 'Sem veículo')
+          ? ` (Veículo ${selectedVehicle})`
+          : '';
+        showToast(`Materiais da estrutura ${structCode} copiados${vehicleInfo}!`);
+      });
+    };
+
+    function renderStructureEditorList() {
+      if (!editingStructureDraft.length) {
+        structureEditorList.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-400 border border-dashed border-[#1c3c44] rounded-xl">
+            Nenhum material nesta estrutura. Adicione acima ou restaure o padrão.
+          </div>
+        `;
+        return;
+      }
+
+      structureEditorList.innerHTML = editingStructureDraft.map((entry, idx) => {
+        const matName = resolveMaterialName(entry.code);
+        return `
+          <div class="custom-item-bg border border-[#1c3c44] rounded-xl p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="font-mono text-[11px] font-bold text-neon-green bg-[#0f2228] border border-neon-green/30 px-1.5 py-0.5 rounded">
+                  ${escapeHtmlAttr(entry.code)}
+                </span>
+              </div>
+              <p class="text-xs text-white font-medium leading-snug break-words">
+                ${escapeHtmlAttr(matName)}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1 bg-[#0f2228] border border-[#1c3c44] rounded-lg p-0.5">
+                <button type="button" onclick="changeEditingStructQty(${idx}, -1)" class="w-6 h-6 rounded hover:bg-[#132a30] text-white font-bold text-xs flex items-center justify-center">-</button>
+                <input type="number" min="1" value="${entry.quantity}" onchange="setEditingStructQty(${idx}, this.value)" class="w-9 text-center font-mono text-xs font-bold bg-transparent text-neon-green outline-none">
+                <button type="button" onclick="changeEditingStructQty(${idx}, 1)" class="w-6 h-6 rounded hover:bg-[#132a30] text-white font-bold text-xs flex items-center justify-center">+</button>
+              </div>
+              <button type="button" onclick="removeEditingStructItem(${idx})" title="Remover material" class="p-1.5 rounded-lg text-red-300 hover:text-red-200 hover:bg-red-500/15 transition-all">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openStructureEditor = function(structCode) {
+      editingStructureCode = structCode;
+      const current = structuresMaterialsMap[structCode] || [];
+      editingStructureDraft = current.map(item => ({ code: item.code, quantity: item.quantity }));
+      editorStructureCode.textContent = structCode;
+      addStructMatCodeInput.value = '';
+      addStructMatQtyInput.value = '1';
+      renderStructureEditorList();
+      structureEditorModal.classList.remove('hidden');
+    };
+
+    window.closeStructureEditorModal = function() {
+      structureEditorModal.classList.add('hidden');
+      editingStructureCode = null;
+      editingStructureDraft = [];
+    };
+
+    window.changeEditingStructQty = function(idx, delta) {
+      const target = editingStructureDraft[idx];
+      if (!target) return;
+      target.quantity = Math.max(1, (parseInt(target.quantity, 10) || 1) + delta);
+      renderStructureEditorList();
+    };
+
+    window.setEditingStructQty = function(idx, val) {
+      const target = editingStructureDraft[idx];
+      if (!target) return;
+      target.quantity = Math.max(1, parseInt(val, 10) || 1);
+      renderStructureEditorList();
+    };
+
+    window.removeEditingStructItem = function(idx) {
+      editingStructureDraft.splice(idx, 1);
+      renderStructureEditorList();
+    };
+
+    window.addMaterialToEditingStructure = function() {
+      const code = addStructMatCodeInput.value.trim();
+      const qty = Math.max(1, parseInt(addStructMatQtyInput.value, 10) || 1);
+      if (!code) {
+        showToast('Digite o código do material.');
+        return;
+      }
+
+      const existing = editingStructureDraft.find(item => item.code === code);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        editingStructureDraft.push({ code, quantity: qty });
+      }
+
+      addStructMatCodeInput.value = '';
+      addStructMatQtyInput.value = '1';
+      renderStructureEditorList();
+    };
+
+    window.resetEditingStructureToDefault = function() {
+      if (!editingStructureCode || !DEFAULT_STRUCTURES[editingStructureCode]) return;
+      editingStructureDraft = DEFAULT_STRUCTURES[editingStructureCode].map(([qty, code]) => ({
+        code: String(code).trim(),
+        quantity: Math.max(1, parseInt(qty, 10) || 1)
+      }));
+      renderStructureEditorList();
+      showToast(`Estrutura ${editingStructureCode} restaurada ao padrão.`);
+    };
+
+    window.saveEditingStructureChanges = function() {
+      if (!editingStructureCode) return;
+      structuresMaterialsMap[editingStructureCode] = editingStructureDraft.map(item => ({
+        code: String(item.code).trim(),
+        quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
+      }));
+      saveStructuresMap();
+      const codeSaved = editingStructureCode;
+      closeStructureEditorModal();
+      renderItems();
+      showToast(`Estrutura ${codeSaved} salva!`);
+    };
+
+    window.saveAndCopyEditingStructure = function() {
+      if (!editingStructureCode) return;
+      const codeSaved = editingStructureCode;
+      const savedList = editingStructureDraft.map(item => ({
+        code: String(item.code).trim(),
+        quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
+      }));
+      structuresMaterialsMap[codeSaved] = savedList;
+      saveStructuresMap();
+      closeStructureEditorModal();
+      renderItems();
+
+      const text = formatStructureForClipboard(codeSaved, savedList);
+      if (!text) return;
+      copyTextToClipboard(text, () => {
+        const structItem = catalogByCategory.structures.find(s => s.code === codeSaved);
+        if (structItem) {
+          incrementItemUsage(structItem);
+          sortCategoryByUsage('structures');
+          renderItems();
+        }
+        showToast(`Estrutura ${codeSaved} salva e copiada!`);
+      });
+    };
+
     function getCurrentItems() {
       return catalogByCategory[activeCategory];
     }
@@ -1280,11 +1698,39 @@
 
       catMaterialsBtn.className = activeCategory === 'materials' ? activeCatClass : inactiveCatClass;
       catEpiEpcBtn.className = activeCategory === 'epi_epc' ? activeCatClass : inactiveCatClass;
+      catStructuresBtn.className = activeCategory === 'structures' ? activeCatClass : inactiveCatClass;
 
-      const isMaterials = activeCategory === 'materials';
-      materialsControlsSection.classList.toggle('hidden', !isMaterials);
-      epiEpcInfoSection.classList.toggle('hidden', isMaterials);
-      sidebarTitle.textContent = isMaterials ? 'RESUMO DA REQUISIÇÃO' : 'RESUMO DE EPIs E EPCs';
+      const isStructures = activeCategory === 'structures';
+
+      structuresVehicleBar.classList.toggle('hidden', !isStructures);
+      structuresVehicleBar.classList.toggle('flex', isStructures);
+
+      materialsControlsSection.classList.toggle('hidden', activeCategory === 'epi_epc');
+      modeToggleGrid.classList.toggle('hidden', isStructures);
+      if (isStructures && requestMode === 'transfer') {
+        setRequestMode('nt');
+      }
+
+      epiEpcInfoSection.classList.toggle('hidden', activeCategory !== 'epi_epc');
+      viewToggleGroup.classList.toggle('hidden', isStructures);
+      unselectAllBtn.classList.toggle('hidden', isStructures);
+
+      if (isStructures) {
+        sidebarTitle.textContent = 'ESTRUTURAS & NT';
+        sortIndicatorText.innerHTML = '<i class="fa-solid fa-layer-group text-neon-green"></i><span>8 estruturas cadastradas</span>';
+        emptyCartTitle.textContent = 'Escolha uma estrutura ao lado';
+        emptyCartSubtitle.textContent = 'Use "Copiar materiais" ou "Editar" em cada estrutura (ex.: B1, M1).';
+      } else if (activeCategory === 'epi_epc') {
+        sidebarTitle.textContent = 'RESUMO DE EPIs E EPCs';
+        sortIndicatorText.innerHTML = '<i class="fa-solid fa-arrow-up-wide-short text-neon-green"></i><span>Ordenado por mais pedidos</span>';
+        emptyCartTitle.textContent = 'Nenhum item selecionado';
+        emptyCartSubtitle.textContent = 'Clique nos itens para adicionar à requisição.';
+      } else {
+        sidebarTitle.textContent = 'RESUMO DA REQUISIÇÃO';
+        sortIndicatorText.innerHTML = '<i class="fa-solid fa-arrow-up-wide-short text-neon-green"></i><span>Ordenado por mais pedidos</span>';
+        emptyCartTitle.textContent = 'Nenhum item selecionado';
+        emptyCartSubtitle.textContent = 'Clique nos itens para adicionar à requisição.';
+      }
 
       statTotalItems.textContent = getCurrentItems().length;
     }
@@ -1324,7 +1770,9 @@
     }
 
     function renderAllVehicleLists() {
-      vehicleDropdownList.innerHTML = buildVehicleOptionsHtml(selectedVehicle, 'selectVehicle', true);
+      const ntOptionsHtml = buildVehicleOptionsHtml(selectedVehicle, 'selectVehicle', true);
+      vehicleDropdownList.innerHTML = ntOptionsHtml;
+      structVehicleDropdownList.innerHTML = ntOptionsHtml;
       originDropdownList.innerHTML = buildVehicleOptionsHtml(originVehicle, 'selectOriginVehicle', false);
       destinationDropdownList.innerHTML = buildVehicleOptionsHtml(destinationVehicle, 'selectDestinationVehicle', false);
     }
@@ -1341,18 +1789,24 @@
       transferVehiclesSection.classList.toggle('hidden', mode !== 'transfer');
 
       vehicleDropdownList.classList.add('hidden');
+      structVehicleDropdownList.classList.add('hidden');
       originDropdownList.classList.add('hidden');
       destinationDropdownList.classList.add('hidden');
       vehicleDropdownChevron.classList.remove('rotate-180');
+      structVehicleDropdownChevron.classList.remove('rotate-180');
       originDropdownChevron.classList.remove('rotate-180');
       destinationDropdownChevron.classList.remove('rotate-180');
     };
 
     window.selectVehicle = function(vehicle) {
       selectedVehicle = vehicle;
-      selectedVehicleLabel.textContent = vehicle === 'Sem veículo' ? 'Sem veículo' : `Veículo: ${vehicle}`;
+      const labelText = vehicle === 'Sem veículo' ? 'Sem veículo' : `Veículo: ${vehicle}`;
+      selectedVehicleLabel.textContent = labelText;
+      structSelectedVehicleLabel.textContent = labelText;
       vehicleDropdownList.classList.add('hidden');
+      structVehicleDropdownList.classList.add('hidden');
       vehicleDropdownChevron.classList.remove('rotate-180');
+      structVehicleDropdownChevron.classList.remove('rotate-180');
       renderAllVehicleLists();
     };
 
@@ -1375,9 +1829,16 @@
     function getFilteredItems() {
       const currentList = getCurrentItems();
       return currentList.filter(item => {
-        return !searchQuery || 
-          item.code.toLowerCase().includes(searchQuery.toLowerCase()) || 
-          item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        if (item.code.toLowerCase().includes(q) || item.name.toLowerCase().includes(q)) {
+          return true;
+        }
+        if (item.category === 'structures') {
+          const mats = structuresMaterialsMap[item.code] || [];
+          return mats.some(m => m.code.toLowerCase().includes(q) || resolveMaterialName(m.code).toLowerCase().includes(q));
+        }
+        return false;
       });
     }
 
@@ -1406,6 +1867,11 @@
         return;
       }
 
+      if (activeCategory === 'structures') {
+        renderStructuresView(filtered);
+        return;
+      }
+
       if (currentViewMode === 'grid') {
         renderGridView(filtered);
       } else if (currentViewMode === 'table') {
@@ -1415,11 +1881,108 @@
       }
     }
 
+    function renderStructuresView(filtered) {
+      itemsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
+      itemsContainer.innerHTML = filtered.map(structItem => {
+        const mats = structuresMaterialsMap[structItem.code] || [];
+        const isExpanded = expandedStructures.has(structItem.code);
+        const encodedCode = encodeURIComponent(structItem.code.trim());
+        const encodedName = encodeURIComponent(`Estrutura ${structItem.code.trim()}`);
+        const primarySrc = `${encodedCode}.${photoExtensions[0]}`;
+
+        return `
+          <div class="custom-card rounded-xl overflow-hidden flex flex-col justify-between transition-all hover:border-slate-600">
+            <div>
+              <div class="relative h-60 bg-[#0b191d] border-b border-[#1c3c44] flex items-center justify-center p-2 overflow-hidden">
+                <img
+                  src="${primarySrc}"
+                  data-code="${encodedCode}"
+                  data-ext-index="1"
+                  alt="Estrutura ${structItem.code}"
+                  loading="lazy"
+                  onerror="handleInlinePhotoError(this)"
+                  class="max-w-full max-h-full object-contain rounded-lg"
+                />
+                <div class="photo-placeholder hidden flex-col items-center justify-center text-center px-3 py-2 text-slate-400">
+                  <i class="fa-regular fa-image text-3xl mb-1.5 text-slate-500"></i>
+                  <span class="text-[11px] font-medium text-slate-300">Imagem: ${structItem.code}.jpg</span>
+                </div>
+
+                <span class="absolute top-2.5 left-2.5 font-mono text-xs font-bold text-neon-green bg-[#0f2228]/90 border border-neon-green/30 px-2.5 py-0.5 rounded">
+                  ${structItem.code}
+                </span>
+
+                <button
+                  type="button"
+                  onclick="openPhotoViewer('${encodedCode}', '${encodedName}')"
+                  class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-[#132a30]/95 hover:bg-[#00ff66]/20 text-neon-green border border-neon-green/30 text-[11px] font-semibold flex items-center gap-1 transition-all"
+                  title="Ampliar imagem da estrutura"
+                >
+                  <i class="fa-solid fa-expand text-[10px]"></i>
+                  <span>Tela cheia</span>
+                </button>
+              </div>
+
+              <div class="px-4 pt-3 pb-2 space-y-2">
+                <button
+                  type="button"
+                  onclick="toggleStructureMaterialsList('${escapeHtmlAttr(structItem.code)}')"
+                  class="w-full py-1.5 px-3 rounded-lg bg-[#193339]/80 hover:bg-[#193339] border border-[#1c3c44] text-[11px] font-semibold text-slate-200 flex items-center justify-between transition-all"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-ul text-neon-green"></i>
+                    <span>${isExpanded ? 'Ocultar lista de materiais' : 'Ver lista de materiais'}</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 font-mono text-neon-green">
+                    <span>${mats.length}</span>
+                    <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
+                  </span>
+                </button>
+
+                ${isExpanded ? `
+                  <div class="max-h-36 overflow-y-auto pr-1 space-y-1 border-t border-[#1c3c44] pt-2">
+                    ${mats.map(m => `
+                      <div class="flex items-start justify-between gap-2 text-[11px] py-0.5">
+                        <span class="text-slate-200 leading-tight truncate" title="${escapeHtmlAttr(resolveMaterialName(m.code))}">
+                          <strong class="font-mono text-neon-green">${escapeHtmlAttr(m.code)}</strong> — ${escapeHtmlAttr(resolveMaterialName(m.code))}
+                        </span>
+                        <span class="font-mono font-bold text-white bg-[#193339] px-1.5 py-0.5 rounded shrink-0">
+                          ${m.quantity}x
+                        </span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="p-4 pt-2 border-t border-[#1c3c44] grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="copyStructureMaterials('${escapeHtmlAttr(structItem.code)}')"
+                class="py-2 px-3 rounded-lg text-xs font-bold bg-neon-green text-[#0f2228] hover:brightness-110 transition-all flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-copy"></i>
+                <span>Copiar materiais</span>
+              </button>
+              <button
+                type="button"
+                onclick="openStructureEditor('${escapeHtmlAttr(structItem.code)}')"
+                class="py-2 px-3 rounded-lg text-xs font-bold bg-[#193339] hover:bg-[#1f3f47] text-white border border-neon-green/30 transition-all flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-pen"></i>
+                <span>Editar</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderGridView(filtered) {
       itemsContainer.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4';
       itemsContainer.innerHTML = filtered.map(item => {
         const isSelected = item.selected;
-        
         return `
           <div data-id="${item.id}" class="custom-card rounded-xl p-4 transition-all flex flex-col justify-between gap-4 cursor-pointer hover:border-slate-600 ${isSelected ? 'neon-border-green' : ''}" onclick="toggleSelectItem('${item.id}')">
             <div>
@@ -1608,6 +2171,18 @@
     }
 
     function updateSidebar() {
+      if (activeCategory === 'structures') {
+        statSelected.textContent = '0';
+        selectedBadgeCount.textContent = 'Estruturas';
+        document.getElementById('mobileBadge').classList.add('hidden');
+        emptyCartState.style.display = 'flex';
+        selectedItemsList.innerHTML = '';
+        selectedItemsList.appendChild(emptyCartState);
+        copyRequisitionBtn.disabled = true;
+        copyRequisitionBtn.className = "w-full py-3 px-4 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 flex items-center justify-center gap-2 transition-all";
+        return;
+      }
+
       const selected = getCurrentItems().filter(i => i.selected);
       const count = selected.length;
 
@@ -1697,10 +2272,7 @@
     function applyQuantityChange(target, nextQty) {
       const normalizedQty = Math.max(1, parseInt(nextQty, 10) || 1);
       target.quantity = normalizedQty;
-
-      // Em ambas as listas: > 1 seleciona automaticamente; ao voltar para 1, desmarca
       target.selected = normalizedQty > 1;
-
       renderItems();
       updateSidebar();
     }
@@ -1749,7 +2321,6 @@
       applyQuantityChange(target, val);
     };
 
-    // Mobile Requisition Drawer Navigation (supports mobile back button)
     function openMobileCart() {
       sidebarPanel.classList.remove('translate-x-full');
       if (!isMobileCartState) {
@@ -1846,12 +2417,10 @@
     function formatRequisitionForClipboard(selected) {
       const itemsLines = selected.map(item => `${item.code} QTD ${item.quantity}`).join('\n');
 
-      // Na modalidade EPIs e EPCs, copia apenas código e quantidade
       if (activeCategory === 'epi_epc') {
         return itemsLines;
       }
 
-      // Na modalidade Materiais, mantém Criar NT e Transferir veículo
       if (requestMode === 'transfer') {
         const origText = originVehicle || 'não informado';
         const destText = destinationVehicle || 'não informado';
@@ -1912,6 +2481,10 @@
           skipNextPopstate = false;
           return;
         }
+        if (!structureEditorModal.classList.contains('hidden')) {
+          closeStructureEditorModal();
+          return;
+        }
         if (!vehiclesConfigModal.classList.contains('hidden')) {
           closeVehiclesConfigModal();
           return;
@@ -1935,7 +2508,9 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (!vehiclesConfigModal.classList.contains('hidden')) {
+          if (!structureEditorModal.classList.contains('hidden')) {
+            closeStructureEditorModal();
+          } else if (!vehiclesConfigModal.classList.contains('hidden')) {
             closeVehiclesConfigModal();
           } else if (!whatsappConfigModal.classList.contains('hidden')) {
             closeWhatsappConfigModal();
@@ -1952,6 +2527,11 @@
       vehicleDropdownBtn.addEventListener('click', () => {
         vehicleDropdownList.classList.toggle('hidden');
         vehicleDropdownChevron.classList.toggle('rotate-180');
+      });
+
+      structVehicleDropdownBtn.addEventListener('click', () => {
+        structVehicleDropdownList.classList.toggle('hidden');
+        structVehicleDropdownChevron.classList.toggle('rotate-180');
       });
 
       originDropdownBtn.addEventListener('click', () => {
@@ -2031,23 +2611,9 @@
           showToast(`${count} item(ns) copiados${vehicleInfo}!`);
         };
 
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(textToCopy).then(copySuccess);
-        } else {
-          const textArea = document.createElement("textarea");
-          textArea.value = textToCopy;
-          textArea.style.position = "fixed";
-          textArea.style.left = "-999999px";
-          document.body.appendChild(textArea);
-          textArea.focus();
-          textArea.select();
-          document.execCommand('copy');
-          document.body.removeChild(textArea);
-          copySuccess();
-        }
+        copyTextToClipboard(textToCopy, copySuccess);
       });
 
-      // Mobile Drawer logic
       document.getElementById('toggleMobileCartBtn').addEventListener('click', openMobileCart);
       document.getElementById('closeMobileCartBtn').addEventListener('click', () => closeMobileCart(false));
     }
